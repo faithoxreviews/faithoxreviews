@@ -48,7 +48,8 @@ export default async function handler(req, res) {
 
         if (error) throw error;
 
-        // 4. Send the reviews back to the Shopify Widget
+        // 4. Cache at edge briefly (60s fresh, 5m stale-while-revalidate) while returning reviews
+        res.setHeader('Cache-Control', 'public, s-maxage=60, stale-while-revalidate=300');
         return res.status(200).json(data);
     } catch (error) {
         return res.status(500).json({ error: error.message });

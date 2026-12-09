@@ -1,8 +1,9 @@
-<!-- Load Supabase Library securely -->
+<!-- Preconnect cleanly to Supabase REST API & non-blocking Inter font -->
 <link rel="preconnect" href="https://fdjcvpsqossuiljuadkk.supabase.co" crossorigin>
-<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-<script id="faithox-supabase-sdk" src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"></noscript>
 
 <div class="faithox-widget-root" id="faithox-widget-{{ block.id }}">
   <div class="widget-wrapper">
@@ -813,22 +814,13 @@
   let hasInitialized = false;
   function initFaithoxWidget() {
     if (hasInitialized) return;
-    // 1. Wait for deferred Supabase SDK cleanly
-    if (!window.supabase) {
-      const sdkScript = document.getElementById('faithox-supabase-sdk') || document.querySelector('script[src*="@supabase/supabase-js"]');
-      if (sdkScript && !sdkScript.dataset.faithoxBound) {
-        sdkScript.dataset.faithoxBound = '1';
-        sdkScript.addEventListener('load', initFaithoxWidget, { once: true });
-      }
-      setTimeout(initFaithoxWidget, 100);
-      return;
-    }
-    hasInitialized = true;
 
     const productId = "{{ product.id }}";
     const blockId = "{{ block.id }}";
     const fallbackTitle = {{ product.title | json }};
     const list = document.getElementById(`widget-reviews-list-${blockId}`);
+    if (!list) return;
+    hasInitialized = true;
     let widgetReviewsCount = 0;
 
     if (!productId) {
@@ -904,20 +896,35 @@
       if (velocityBadge) velocityBadge.classList.remove('skeleton-anim', 'skel-exact-rating');
     }
 
-    // Initialize Supabase
+    // Lightweight native Supabase REST helper (avoids loading external ~110 KB SDK on merchant stores)
     const SUPABASE_URL = 'https://fdjcvpsqossuiljuadkk.supabase.co';
     const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZkamN2cHNxb3NzdWlsanVhZGtrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzA2MDI5ODYsImV4cCI6MjA4NjE3ODk4Nn0.z2ZutYZi_oLr_wYq6LufLyU3bI3XbRuA33JD8iA5Q6o';
-    const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+    const REST_HEADERS = {
+      apikey: SUPABASE_KEY,
+      Authorization: 'Bearer ' + SUPABASE_KEY
+    };
+
+    async function sbGet(path) {
+      try {
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, { headers: REST_HEADERS });
+        const body = await res.json().catch(() => null);
+        if (!res.ok) return { data: null, error: body || { message: `HTTP ${res.status}` } };
+        return { data: body, error: null };
+      } catch (err) {
+        return { data: null, error: err };
+      }
+    }
 
     /* --- UNIFIED INFO BOX LOGIC --- */
     async function loadProductInfo() {
+      const pid = encodeURIComponent(productId);
       const [prodRes, analyticsRes] = await Promise.all([
-        db.from('products').select('*').eq('product_id', productId),
-        db.from('product_analytics').select('*').eq('product_id', productId).single()
+        sbGet(`products?select=name&product_id=eq.${pid}&limit=1`),
+        sbGet(`product_analytics?select=product_trust_score,review_velocity_30d&product_id=eq.${pid}&limit=1`)
       ]);
 
       const { data: prodData, error: prodErr } = prodRes;
-      const prodAnalytics = analyticsRes ? analyticsRes.data : null;
+      const prodAnalytics = analyticsRes && analyticsRes.data && analyticsRes.data[0] ? analyticsRes.data[0] : null;
       const trustBadge = document.getElementById(`trust-score-badge-${blockId}`);
       const velocityBadge = document.getElementById(`velocity-badge-${blockId}`);
       const titleEl = document.getElementById(`dynamic-company-name-${blockId}`);
@@ -1025,21 +1032,15 @@
     }
 
     async function loadWidgetReviews() {
-      let { data: reviews, error } = await db
-        .from('reviews')
-        .select('*')
-        .eq('product_id', productId)
-        .or('status.eq.approved,status.is.null')
-        .order('created_at', { ascending: false })
-        .limit(10);
+      const pid = encodeURIComponent(productId);
+      let { data: reviews, error } = await sbGet(
+        `reviews?select=*&product_id=eq.${pid}&or=(status.eq.approved,status.is.null)&order=created_at.desc&limit=10`
+      );
 
       if (error && error.message && error.message.includes('status')) {
-        const fallback = await db
-          .from('reviews')
-          .select('*')
-          .eq('product_id', productId)
-          .order('created_at', { ascending: false })
-          .limit(10);
+        const fallback = await sbGet(
+          `reviews?select=*&product_id=eq.${pid}&order=created_at.desc&limit=10`
+        );
         reviews = fallback.data;
         error = fallback.error;
       }
@@ -1183,11 +1184,11 @@
     loadWidgetReviews();
   }
 
-  // 2. Smart Trigger for Storefront + Shopify Theme Editor
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", initFaithoxWidget);
-  } else {
+  // 2. Run immediately when block DOM is parsed (no DOMContentLoaded wait)
+  if (document.getElementById("widget-reviews-list-{{ block.id }}") || document.readyState !== "loading") {
     initFaithoxWidget();
+  } else {
+    document.addEventListener("DOMContentLoaded", initFaithoxWidget);
   }
 })();
 </script>
