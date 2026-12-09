@@ -6,9 +6,10 @@
     <title>Faithox | Review Moderation Engine</title>
     <link rel="icon" href="https://fdjcvpsqossuiljuadkk.supabase.co/storage/v1/object/public/website%20images/my-logo.png" sizes="any" type="image/png">
     
-    <!-- Modern Google Font: Inter -->
+    <!-- Modern Google Font: Inter & Supabase Preconnect -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="preconnect" href="https://fdjcvpsqossuiljuadkk.supabase.co" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
     <style>
@@ -60,11 +61,9 @@
             -webkit-font-smoothing: antialiased;
         }
 
-        /* Top Navigation Header */
+        /* Top Navigation Header (solid opaque surface avoids continuous backdrop blur repaints on scroll) */
         .top-navbar {
-            background: rgba(17, 24, 39, 0.85);
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
+            background: rgba(17, 24, 39, 0.96);
             border-bottom: 1px solid var(--border-color);
             position: sticky;
             top: 0;
@@ -73,6 +72,7 @@
             display: flex;
             align-items: center;
             justify-content: space-between;
+            contain: layout style;
         }
 
         .brand-cluster {
@@ -128,7 +128,7 @@
             display: inline-flex;
             align-items: center;
             gap: 6px;
-            transition: all 0.2s ease;
+            transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
         }
 
         .nav-link-btn:hover {
@@ -197,14 +197,28 @@
             height: 8px;
             background: var(--success);
             border-radius: 50%;
-            box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7);
-            animation: pulseAnim 2s infinite;
+            position: relative;
+        }
+
+        .pulse-dot::after {
+            content: '';
+            position: absolute;
+            inset: -3px;
+            border-radius: 50%;
+            background: rgba(16, 185, 129, 0.5);
+            opacity: 0;
+        }
+
+        @media (prefers-reduced-motion: no-preference) {
+            .pulse-dot::after {
+                animation: pulseAnim 2s infinite;
+            }
         }
 
         @keyframes pulseAnim {
-            0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); }
-            70% { transform: scale(1); box-shadow: 0 0 0 8px rgba(16, 185, 129, 0); }
-            100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+            0% { transform: scale(0.8); opacity: 0.8; }
+            70% { transform: scale(1.9); opacity: 0; }
+            100% { transform: scale(0.8); opacity: 0; }
         }
 
         /* Top KPI Stats Grid */
@@ -297,7 +311,7 @@
             padding: 8px 16px;
             border-radius: 8px;
             cursor: pointer;
-            transition: all 0.2s;
+            transition: color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
             display: flex;
             align-items: center;
             gap: 8px;
@@ -345,7 +359,7 @@
             padding: 9px 14px 9px 36px;
             color: #ffffff;
             font-size: 13px;
-            transition: all 0.2s;
+            transition: border-color 0.15s ease, background-color 0.15s ease;
         }
 
         .search-input:focus {
@@ -390,7 +404,7 @@
             gap: 6px;
             font-size: 13px;
             font-weight: 600;
-            transition: all 0.2s;
+            transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
         }
 
         .refresh-btn:hover {
@@ -408,11 +422,16 @@
             margin-bottom: 20px;
             align-items: center;
             justify-content: space-between;
-            animation: fadeIn 0.2s ease;
         }
 
         .bulk-bar.visible {
             display: flex;
+        }
+
+        @media (prefers-reduced-motion: no-preference) {
+            .bulk-bar {
+                animation: fadeIn 0.2s ease;
+            }
         }
 
         .bulk-left {
@@ -441,13 +460,25 @@
             border: 1px solid var(--border-color);
             border-radius: 16px;
             padding: 24px;
-            transition: all 0.2s ease;
+            transition: border-color 0.15s ease;
             position: relative;
+            contain: layout style;
+        }
+
+        /* Defer off-screen below-the-fold review cards while isolating layout/paint */
+        .review-card:nth-child(n + 5) {
+            content-visibility: auto;
+            contain-intrinsic-size: auto none auto 260px;
+        }
+
+        @supports not (content-visibility: auto) {
+            .review-card:nth-child(n + 5) {
+                contain: layout style paint;
+            }
         }
 
         .review-card:hover {
             border-color: var(--border-light);
-            box-shadow: var(--shadow-md);
         }
 
         .review-card.status-pending {
@@ -655,12 +686,11 @@
             overflow: hidden;
             border: 1px solid var(--border-light);
             cursor: pointer;
-            transition: transform 0.2s, box-shadow 0.2s;
+            transition: transform 0.15s ease, border-color 0.15s ease;
         }
 
         .photo-thumb-wrapper:hover {
-            transform: scale(1.05);
-            box-shadow: 0 6px 14px rgba(0, 0, 0, 0.4);
+            transform: scale(1.04);
             border-color: var(--primary);
         }
 
@@ -714,7 +744,7 @@
             display: inline-flex;
             align-items: center;
             gap: 6px;
-            transition: all 0.2s ease;
+            transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, opacity 0.15s ease;
         }
 
         .btn:disabled {
@@ -792,8 +822,7 @@
             display: none;
             position: fixed;
             inset: 0;
-            background: rgba(5, 8, 16, 0.92);
-            backdrop-filter: blur(8px);
+            background: rgba(5, 8, 16, 0.94);
             z-index: 999;
             align-items: center;
             justify-content: center;
@@ -802,7 +831,12 @@
 
         .lightbox-modal.open {
             display: flex;
-            animation: fadeIn 0.2s ease;
+        }
+
+        @media (prefers-reduced-motion: no-preference) {
+            .lightbox-modal.open {
+                animation: fadeIn 0.15s ease;
+            }
         }
 
         .lightbox-content {
@@ -841,9 +875,7 @@
         .security-overlay {
             position: fixed;
             inset: 0;
-            background: rgba(11, 15, 25, 0.96);
-            backdrop-filter: blur(20px);
-            -webkit-backdrop-filter: blur(20px);
+            background: rgba(11, 15, 25, 0.98);
             z-index: 10000;
             display: flex;
             align-items: center;
@@ -860,7 +892,12 @@
             padding: 40px 32px;
             text-align: center;
             box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.8), 0 0 40px rgba(99, 102, 241, 0.15);
-            animation: scaleIn 0.3s ease;
+        }
+
+        @media (prefers-reduced-motion: no-preference) {
+            .security-card {
+                animation: scaleIn 0.25s ease;
+            }
         }
 
         .security-icon-circle {
@@ -913,7 +950,7 @@
             letter-spacing: 2px;
             text-align: center;
             font-weight: 600;
-            transition: all 0.2s;
+            transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
         }
 
         .passkey-input:focus {
@@ -931,7 +968,7 @@
             font-size: 14px;
             font-weight: 700;
             cursor: pointer;
-            transition: all 0.2s;
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -978,7 +1015,12 @@
             gap: 10px;
             box-shadow: var(--shadow-lg);
             z-index: 1000;
-            animation: slideUp 0.25s ease;
+        }
+
+        @media (prefers-reduced-motion: no-preference) {
+            .toast-msg {
+                animation: slideUp 0.2s ease;
+            }
         }
 
         .toast-msg.show {
@@ -1079,7 +1121,7 @@
     </nav>
 
     <!-- MAIN WRAPPER -->
-    <main class="main-wrapper" id="main-content" style="filter: blur(8px); pointer-events: none; transition: filter 0.3s ease;">
+    <main class="main-wrapper" id="main-content" style="display: none;">
         
         <!-- HEADER -->
         <header class="page-header">
@@ -1233,11 +1275,30 @@
         let currentStore = 'all';
         let searchQuery = '';
         let allLoadedReviews = [];
+        let currentCounts = { total: 0, pending: 0, approved: 0, rejected: 0 };
+        let knownStoresSignature = '';
+        let metaLoaded = false;
+        // Memory-only tab/store cache so credentials & review records are never written to disk
+        const moderationCache = new Map();
+        let activeFetchController = null;
         let selectedReviewIds = new Set();
         let searchTimeout = null;
 
-        // Initialize on load
+        function getCacheKey(filter, store) {
+            return `${filter}::${store || 'all'}`;
+        }
+
+        function getNormalizedStatus(review) {
+            return ((review && review.status) || 'approved').toLowerCase();
+        }
+
+        // Initialize on load + bind single delegated listener for review cards
         window.addEventListener('DOMContentLoaded', () => {
+            const feed = document.getElementById('reviews-feed');
+            if (feed) {
+                feed.addEventListener('click', handleFeedClick);
+                feed.addEventListener('change', handleFeedChange);
+            }
             if (adminPasskey) {
                 unlockConsole();
             } else {
@@ -1245,14 +1306,35 @@
             }
         });
 
+        function handleFeedClick(e) {
+            const thumb = e.target.closest('.photo-thumb-wrapper[data-lightbox-url]');
+            if (thumb) {
+                openLightbox(thumb.dataset.lightboxUrl);
+                return;
+            }
+            const actionBtn = e.target.closest('button[data-action][data-review-id]');
+            if (actionBtn) {
+                performAction(actionBtn.dataset.action, actionBtn.dataset.reviewId);
+            }
+        }
+
+        function handleFeedChange(e) {
+            const checkbox = e.target.closest('input[type="checkbox"][data-select-id]');
+            if (checkbox) {
+                toggleSelectReview(checkbox.dataset.selectId, checkbox.checked);
+            }
+        }
+
         // Security Gate Functions
         function showSecurityGate() {
             document.getElementById('security-gate').style.display = 'flex';
             const mainContent = document.getElementById('main-content');
-            mainContent.style.filter = 'blur(8px)';
-            mainContent.style.pointerEvents = 'none';
-            document.getElementById('passkey-input').value = '';
-            document.getElementById('passkey-input').focus();
+            if (mainContent) mainContent.style.display = 'none';
+            const input = document.getElementById('passkey-input');
+            if (input) {
+                input.value = '';
+                input.focus();
+            }
         }
 
         async function handlePasskeySubmit(e) {
@@ -1269,12 +1351,8 @@
             submitBtn.disabled = true;
 
             try {
-                // Test the key against backend API
-                const testUrl = new URL('/api/moderation', window.location.origin);
-                testUrl.searchParams.set('filter', 'pending');
-                testUrl.searchParams.set('limit', '1');
-
-                const res = await fetch(testUrl.toString(), {
+                // Verify key and fetch initial pending reviews + counts in a single request
+                const res = await fetch('/api/moderation?filter=pending', {
                     headers: { 'x-admin-key': entered }
                 });
 
@@ -1283,23 +1361,19 @@
                 if (res.status === 401) {
                     errorBox.style.display = 'block';
                     errorBox.innerText = data.error || "Access Denied: Incorrect Master Admin Passkey.";
-                    submitBtn.innerText = "Unlock Moderation Console";
-                    submitBtn.disabled = false;
                     return;
                 }
 
                 if (!res.ok) {
                     errorBox.style.display = 'block';
                     errorBox.innerText = data.error || "Server Error: Could not verify passkey.";
-                    submitBtn.innerText = "Unlock Moderation Console";
-                    submitBtn.disabled = false;
                     return;
                 }
 
-                // If authorized, save and unlock
+                // If authorized, save key and immediately render the fetched payload
                 adminPasskey = entered;
                 sessionStorage.setItem('faithox_admin_passkey', adminPasskey);
-                unlockConsole();
+                unlockConsole(data);
                 showToast("Console Unlocked. Welcome, Faithox Admin!", "success");
 
             } catch (err) {
@@ -1311,23 +1385,42 @@
             }
         }
 
-        function unlockConsole() {
+        function unlockConsole(initialData = null) {
             document.getElementById('security-gate').style.display = 'none';
             const mainContent = document.getElementById('main-content');
-            mainContent.style.filter = 'none';
-            mainContent.style.pointerEvents = 'auto';
-            fetchModerationData();
+            if (mainContent) mainContent.style.display = 'block';
+
+            if (initialData) {
+                applyModerationResponse(initialData, 'pending', 'all');
+            } else {
+                fetchModerationData(false, true);
+            }
         }
 
         function lockConsole() {
+            if (activeFetchController) {
+                activeFetchController.abort();
+                activeFetchController = null;
+            }
             sessionStorage.removeItem('faithox_admin_passkey');
             adminPasskey = '';
+            allLoadedReviews = [];
+            selectedReviewIds.clear();
+            moderationCache.clear();
+            metaLoaded = false;
+            knownStoresSignature = '';
+            updateBulkBar();
+            const feed = document.getElementById('reviews-feed');
+            if (feed) feed.innerHTML = '';
             showSecurityGate();
             showToast("Moderation Console Locked.");
         }
 
         // Tab Switching
         function setTab(filterName) {
+            if (currentFilter === filterName && moderationCache.has(getCacheKey(filterName, currentStore))) {
+                return;
+            }
             currentFilter = filterName;
             document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
             const activeBtn = document.getElementById(`tab-${filterName}`);
@@ -1341,6 +1434,8 @@
         // Store and Search Filters
         function applyFilters() {
             currentStore = document.getElementById('store-selector').value;
+            selectedReviewIds.clear();
+            updateBulkBar();
             fetchModerationData();
         }
 
@@ -1349,30 +1444,97 @@
             searchTimeout = setTimeout(() => {
                 searchQuery = document.getElementById('search-input').value.trim();
                 renderReviewsList();
-            }, 250);
+            }, 200);
+        }
+
+        function updateMetricCounters(counts) {
+            if (!counts) return;
+            currentCounts = {
+                total: counts.total || 0,
+                pending: counts.pending || 0,
+                approved: counts.approved || 0,
+                rejected: counts.rejected || 0
+            };
+
+            document.getElementById('count-pending').innerText = currentCounts.pending;
+            document.getElementById('count-approved').innerText = currentCounts.approved;
+            document.getElementById('count-rejected').innerText = currentCounts.rejected;
+            document.getElementById('count-total').innerText = currentCounts.total;
+
+            document.getElementById('tab-count-pending').innerText = currentCounts.pending;
+            document.getElementById('tab-count-approved').innerText = currentCounts.approved;
+            document.getElementById('tab-count-rejected').innerText = currentCounts.rejected;
+            document.getElementById('tab-count-all').innerText = currentCounts.total;
+        }
+
+        function applyModerationResponse(data, filter, store) {
+            if (data.counts) {
+                updateMetricCounters(data.counts);
+                metaLoaded = true;
+            }
+            if (Array.isArray(data.stores)) {
+                populateStoreDropdown(data.stores);
+                metaLoaded = true;
+            }
+
+            const reviews = data.reviews || [];
+            moderationCache.set(getCacheKey(filter, store), { reviews });
+
+            if (filter === currentFilter && store === currentStore) {
+                allLoadedReviews = reviews;
+                renderReviewsList();
+            }
         }
 
         // Fetch Data from Serverless API with x-admin-key Header
-        async function fetchModerationData(isManualRefresh = false) {
+        async function fetchModerationData(isManualRefresh = false, forceFresh = false) {
             if (!adminPasskey) {
                 showSecurityGate();
                 return;
             }
 
-            const feed = document.getElementById('reviews-feed');
+            const targetFilter = currentFilter;
+            const targetStore = currentStore;
+            const cacheKey = getCacheKey(targetFilter, targetStore);
+
             if (isManualRefresh) {
+                moderationCache.clear();
                 showToast("Refreshing review stream...");
+            } else if (!forceFresh && moderationCache.has(cacheKey)) {
+                allLoadedReviews = moderationCache.get(cacheKey).reviews;
+                renderReviewsList();
+                return;
             }
+
+            const feed = document.getElementById('reviews-feed');
+            if (feed) {
+                feed.innerHTML = `
+                    <div class="empty-state-box" style="padding: 40px 24px;">
+                        <div class="empty-title" style="font-size: 15px;">Loading ${escapeHTML(targetFilter)} reviews...</div>
+                        <div class="empty-sub">Syncing latest submissions from Faithox</div>
+                    </div>
+                `;
+            }
+
+            if (activeFetchController) {
+                activeFetchController.abort();
+            }
+            activeFetchController = new AbortController();
+            const { signal } = activeFetchController;
 
             try {
                 const url = new URL('/api/moderation', window.location.origin);
-                url.searchParams.set('filter', currentFilter);
-                if (currentStore && currentStore !== 'all') {
-                    url.searchParams.set('store', currentStore);
+                url.searchParams.set('filter', targetFilter);
+                if (targetStore && targetStore !== 'all') {
+                    url.searchParams.set('store', targetStore);
+                }
+                if (metaLoaded && !isManualRefresh && !forceFresh) {
+                    url.searchParams.set('skipMeta', '1');
                 }
 
                 const res = await fetch(url.toString(), {
-                    headers: { 'x-admin-key': adminPasskey }
+                    headers: { 'x-admin-key': adminPasskey },
+                    signal
                 });
 
                 if (res.status === 401) {
@@ -1383,53 +1545,66 @@
                 const data = await res.json();
                 if (!res.ok) throw new Error(data.error || 'Failed to load reviews');
 
-                // Update metric counters
-                if (data.counts) {
-                    document.getElementById('count-pending').innerText = data.counts.pending || 0;
-                    document.getElementById('count-approved').innerText = data.counts.approved || 0;
-                    document.getElementById('count-rejected').innerText = data.counts.rejected || 0;
-                    document.getElementById('count-total').innerText = data.counts.total || 0;
-
-                    document.getElementById('tab-count-pending').innerText = data.counts.pending || 0;
-                    document.getElementById('tab-count-approved').innerText = data.counts.approved || 0;
-                    document.getElementById('tab-count-rejected').innerText = data.counts.rejected || 0;
-                    document.getElementById('tab-count-all').innerText = data.counts.total || 0;
-                }
-
-                // Populate store selector dropdown once
-                if (data.stores && data.stores.length > 0) {
-                    populateStoreDropdown(data.stores);
-                }
-
-                allLoadedReviews = data.reviews || [];
-                renderReviewsList();
+                applyModerationResponse(data, targetFilter, targetStore);
 
             } catch (err) {
+                if (err.name === 'AbortError') return;
                 console.error("Moderation Fetch Error:", err);
                 feed.innerHTML = `
                     <div class="empty-state-box">
                         <div class="empty-icon">⚠️</div>
                         <div class="empty-title">Error Loading Reviews</div>
                         <div class="empty-sub">${escapeHTML(err.message)}</div>
-                        <button class="btn btn-approve" onclick="fetchModerationData()" style="margin-top: 16px;">Try Again</button>
+                        <button class="btn btn-approve" onclick="fetchModerationData(false, true)" style="margin-top: 16px;">Try Again</button>
                     </div>
                 `;
             }
         }
 
         function populateStoreDropdown(stores) {
+            const signature = stores.join('\u0000');
+            if (signature === knownStoresSignature) return;
+            knownStoresSignature = signature;
+
             const select = document.getElementById('store-selector');
             const currentSelected = select.value;
 
-            select.innerHTML = '<option value="all">All Merchant Stores</option>';
+            const fragment = document.createDocumentFragment();
+            const defaultOpt = document.createElement('option');
+            defaultOpt.value = 'all';
+            defaultOpt.innerText = 'All Merchant Stores';
+            fragment.appendChild(defaultOpt);
 
             stores.forEach(st => {
                 const opt = document.createElement('option');
                 opt.value = st;
                 opt.innerText = st;
                 if (st === currentSelected) opt.selected = true;
-                select.appendChild(opt);
+                fragment.appendChild(opt);
             });
+
+            select.innerHTML = '';
+            select.appendChild(fragment);
+        }
+
+        function renderEmptyState(feed) {
+            let msg = "No reviews found in this view.";
+            let title = "No Reviews";
+            if (currentFilter === 'pending') {
+                title = "All Caught Up! 🎉";
+                msg = "There are no pending reviews awaiting manual moderation. Every submission is clean and processed.";
+            } else if (currentFilter === 'rejected') {
+                title = "No Blocked Reviews";
+                msg = "No reviews have been rejected for explicit or inappropriate content.";
+            }
+
+            feed.innerHTML = `
+                <div class="empty-state-box">
+                    <div class="empty-icon">🛡️</div>
+                    <div class="empty-title">${title}</div>
+                    <div class="empty-sub">${msg}</div>
+                </div>
+            `;
         }
 
         // Render Reviews
@@ -1451,45 +1626,30 @@
             }
 
             if (!reviews || reviews.length === 0) {
-                let msg = "No reviews found in this view.";
-                let title = "No Reviews";
-                if (currentFilter === 'pending') {
-                    title = "All Caught Up! 🎉";
-                    msg = "There are no pending reviews awaiting manual moderation. Every submission is clean and processed.";
-                } else if (currentFilter === 'rejected') {
-                    title = "No Blocked Reviews";
-                    msg = "No reviews have been rejected for explicit or inappropriate content.";
-                }
-
-                feed.innerHTML = `
-                    <div class="empty-state-box">
-                        <div class="empty-icon">🛡️</div>
-                        <div class="empty-title">${title}</div>
-                        <div class="empty-sub">${msg}</div>
-                    </div>
-                `;
+                renderEmptyState(feed);
                 return;
             }
 
             feed.innerHTML = reviews.map(r => {
-                const status = (r.status || 'approved').toLowerCase();
+                const status = getNormalizedStatus(r);
                 const reviewText = r.comment || r.body || '(No text provided)';
                 const rating = r.rating || 5;
                 const reviewerName = r.reviewer_name || 'Verified Customer';
                 const initials = reviewerName.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase();
                 const timeStr = r.created_at ? new Date(r.created_at).toLocaleString() : 'Recently';
+                const safeId = escapeHTML(r.id);
 
                 // Parse Photos safely
                 const photoUrls = extractPhotoUrls(r.photos);
-                const isChecked = selectedReviewIds.has(r.id);
+                const isChecked = selectedReviewIds.has(String(r.id));
 
                 return `
-                    <div class="review-card status-${status}" id="review-card-${r.id}">
+                    <div class="review-card status-${status}" id="review-card-${safeId}">
                         <div class="review-card-header">
                             <div class="reviewer-info-cluster">
-                                <input type="checkbox" onchange="toggleSelectReview('${r.id}', this.checked)" ${isChecked ? 'checked' : ''} style="width: 18px; height: 18px; cursor: pointer; margin-right: 4px;">
+                                <input type="checkbox" data-select-id="${safeId}" ${isChecked ? 'checked' : ''} style="width: 18px; height: 18px; cursor: pointer; margin-right: 4px;">
                                 <div class="avatar-circle">
-                                    ${r.avatar_url ? `<img src="${escapeHTML(r.avatar_url)}" alt="">` : initials}
+                                    ${r.avatar_url ? `<img src="${escapeHTML(r.avatar_url)}" alt="" width="44" height="44" loading="lazy" decoding="async">` : initials}
                                 </div>
                                 <div class="reviewer-details">
                                     <div class="reviewer-name">
@@ -1528,14 +1688,17 @@
                                     Attached Media (${photoUrls.length}) — Click to Inspect Fullscreen
                                 </span>
                                 <div class="photos-gallery" style="margin-top: 8px;">
-                                    ${photoUrls.map(url => `
-                                        <div class="photo-thumb-wrapper" onclick="openLightbox('${url}')">
-                                            <img src="${url}" alt="Customer photo proof" loading="lazy">
+                                    ${photoUrls.map(url => {
+                                        const safeUrl = escapeHTML(url);
+                                        return `
+                                        <div class="photo-thumb-wrapper" data-lightbox-url="${safeUrl}">
+                                            <img src="${safeUrl}" alt="Customer photo proof" width="100" height="100" loading="lazy" decoding="async">
                                             <div class="zoom-overlay">
                                                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
                                             </div>
                                         </div>
-                                    `).join('')}
+                                    `;
+                                    }).join('')}
                                 </div>
                             </div>
                         ` : ''}
@@ -1543,23 +1706,23 @@
                         <!-- Action Controls -->
                         <div class="card-actions-bar">
                             <div style="font-size: 12px; color: var(--text-dim);">
-                                ID: <span style="font-family: monospace;">${r.id}</span>
+                                ID: <span style="font-family: monospace;">${safeId}</span>
                             </div>
 
                             <div class="action-btns-group">
                                 ${status !== 'approved' ? `
-                                    <button class="btn btn-approve" onclick="performAction('approve', '${r.id}')" id="btn-approve-${r.id}">
+                                    <button class="btn btn-approve" data-action="approve" data-review-id="${safeId}" id="btn-approve-${safeId}">
                                         ✓ Approve &amp; Post to Store
                                     </button>
                                 ` : ''}
 
                                 ${status !== 'rejected' ? `
-                                    <button class="btn btn-reject" onclick="performAction('reject', '${r.id}')" id="btn-reject-${r.id}">
+                                    <button class="btn btn-reject" data-action="reject" data-review-id="${safeId}" id="btn-reject-${safeId}">
                                         ✕ Reject (Explicit / Inappropriate)
                                     </button>
                                 ` : ''}
 
-                                <button class="btn btn-delete" onclick="performAction('delete', '${r.id}')" title="Permanently delete record">
+                                <button class="btn btn-delete" data-action="delete" data-review-id="${safeId}" title="Permanently delete record">
                                     🗑 Delete
                                 </button>
                             </div>
@@ -1593,17 +1756,64 @@
             return [];
         }
 
-        // Single Moderation Action
+        function applyStatusDelta(counts, targetReviews, action) {
+            const next = { ...counts };
+            targetReviews.forEach(r => {
+                const oldStatus = getNormalizedStatus(r);
+                if (oldStatus === 'pending' && next.pending > 0) next.pending--;
+                else if (oldStatus === 'rejected' && next.rejected > 0) next.rejected--;
+                else if (next.approved > 0) next.approved--;
+
+                if (action === 'approve' || action === 'bulk_approve') {
+                    next.approved++;
+                } else if (action === 'reject' || action === 'bulk_reject') {
+                    next.rejected++;
+                } else if (action === 'delete') {
+                    if (next.total > 0) next.total--;
+                }
+            });
+            return next;
+        }
+
+        // Single Moderation Action (Optimistic UI update with full rollback on error)
         async function performAction(action, reviewId) {
             if (action === 'delete') {
                 if (!confirm("Are you sure you want to permanently delete this review?")) return;
             }
 
-            const btn = document.getElementById(`btn-${action}-${reviewId}`);
-            if (btn) {
-                btn.disabled = true;
-                btn.innerText = "Processing...";
+            const targetIdStr = String(reviewId);
+            const targetReview = allLoadedReviews.find(r => String(r.id) === targetIdStr);
+            if (!targetReview) return;
+
+            const prevReviews = allLoadedReviews.map(r => ({ ...r }));
+            const prevCounts = { ...currentCounts };
+            const prevSelected = new Set(selectedReviewIds);
+
+            const newStatus = action === 'approve' ? 'approved' : (action === 'reject' ? 'rejected' : null);
+            const removeFromCurrentView = action === 'delete' || currentFilter !== 'all';
+
+            // Apply optimistic update immediately
+            updateMetricCounters(applyStatusDelta(currentCounts, [targetReview], action));
+            selectedReviewIds.delete(targetIdStr);
+            updateBulkBar();
+
+            if (removeFromCurrentView) {
+                allLoadedReviews = allLoadedReviews.filter(r => String(r.id) !== targetIdStr);
+                const cardEl = document.getElementById(`review-card-${targetIdStr}`);
+                if (cardEl && allLoadedReviews.length > 0 && !searchQuery) {
+                    cardEl.remove();
+                } else {
+                    renderReviewsList();
+                }
+            } else {
+                allLoadedReviews = allLoadedReviews.map(r =>
+                    String(r.id) === targetIdStr ? { ...r, status: newStatus } : r
+                );
+                renderReviewsList();
             }
+
+            moderationCache.clear();
+            moderationCache.set(getCacheKey(currentFilter, currentStore), { reviews: allLoadedReviews });
 
             try {
                 const res = await fetch('/api/moderation', {
@@ -1612,7 +1822,7 @@
                         'Content-Type': 'application/json',
                         'x-admin-key': adminPasskey
                     },
-                    body: JSON.stringify({ action, reviewId })
+                    body: JSON.stringify({ action, reviewId: targetReview.id })
                 });
 
                 if (res.status === 401) {
@@ -1624,32 +1834,36 @@
                 if (!res.ok) throw new Error(data.error || 'Failed to update review');
 
                 showToast(data.message || 'Updated successfully!', 'success');
-                await fetchModerationData();
 
             } catch (err) {
                 console.error("Action error:", err);
+                allLoadedReviews = prevReviews;
+                updateMetricCounters(prevCounts);
+                selectedReviewIds = prevSelected;
+                updateBulkBar();
+                moderationCache.clear();
+                renderReviewsList();
                 showToast(err.message, 'error');
-                if (btn) {
-                    btn.disabled = false;
-                    btn.innerText = action === 'approve' ? '✓ Approve' : '✕ Reject';
-                }
             }
         }
 
         // Selection & Bulk Actions
         function toggleSelectReview(id, isChecked) {
-            if (isChecked) selectedReviewIds.add(id);
-            else selectedReviewIds.delete(id);
+            const key = String(id);
+            if (isChecked) selectedReviewIds.add(key);
+            else selectedReviewIds.delete(key);
             updateBulkBar();
         }
 
         function toggleSelectAll(isChecked) {
             if (isChecked) {
-                allLoadedReviews.forEach(r => selectedReviewIds.add(r.id));
+                allLoadedReviews.forEach(r => selectedReviewIds.add(String(r.id)));
             } else {
                 selectedReviewIds.clear();
             }
-            renderReviewsList();
+            document.querySelectorAll('#reviews-feed input[type="checkbox"][data-select-id]').forEach(cb => {
+                cb.checked = isChecked;
+            });
             updateBulkBar();
         }
 
@@ -1663,15 +1877,42 @@
                 countLabel.innerText = `${count} review${count > 1 ? 's' : ''} selected`;
             } else {
                 bar.classList.remove('visible');
+                const selectAll = document.getElementById('select-all-box');
+                if (selectAll) selectAll.checked = false;
             }
         }
 
         async function executeBulkAction(action) {
-            const ids = Array.from(selectedReviewIds);
-            if (ids.length === 0) return;
+            const idKeys = Array.from(selectedReviewIds);
+            if (idKeys.length === 0) return;
 
             const actionLabel = action === 'bulk_approve' ? 'approve' : 'reject';
-            if (!confirm(`Are you sure you want to ${actionLabel} ${ids.length} selected reviews?`)) return;
+            if (!confirm(`Are you sure you want to ${actionLabel} ${idKeys.length} selected reviews?`)) return;
+
+            const idSet = new Set(idKeys);
+            const targetReviews = allLoadedReviews.filter(r => idSet.has(String(r.id)));
+            const targetIds = targetReviews.map(r => r.id);
+
+            const prevReviews = allLoadedReviews.map(r => ({ ...r }));
+            const prevCounts = { ...currentCounts };
+            const prevSelected = new Set(selectedReviewIds);
+            const newStatus = action === 'bulk_approve' ? 'approved' : 'rejected';
+
+            updateMetricCounters(applyStatusDelta(currentCounts, targetReviews, action));
+            selectedReviewIds.clear();
+            updateBulkBar();
+
+            if (currentFilter !== 'all') {
+                allLoadedReviews = allLoadedReviews.filter(r => !idSet.has(String(r.id)));
+            } else {
+                allLoadedReviews = allLoadedReviews.map(r =>
+                    idSet.has(String(r.id)) ? { ...r, status: newStatus } : r
+                );
+            }
+            renderReviewsList();
+
+            moderationCache.clear();
+            moderationCache.set(getCacheKey(currentFilter, currentStore), { reviews: allLoadedReviews });
 
             try {
                 const res = await fetch('/api/moderation', {
@@ -1680,7 +1921,7 @@
                         'Content-Type': 'application/json',
                         'x-admin-key': adminPasskey
                     },
-                    body: JSON.stringify({ action, reviewIds: ids })
+                    body: JSON.stringify({ action, reviewIds: targetIds })
                 });
 
                 if (res.status === 401) {
@@ -1692,11 +1933,14 @@
                 if (!res.ok) throw new Error(data.error || 'Bulk action failed');
 
                 showToast(data.message || 'Bulk update complete!', 'success');
-                selectedReviewIds.clear();
-                updateBulkBar();
-                await fetchModerationData();
 
             } catch (err) {
+                allLoadedReviews = prevReviews;
+                updateMetricCounters(prevCounts);
+                selectedReviewIds = prevSelected;
+                updateBulkBar();
+                moderationCache.clear();
+                renderReviewsList();
                 showToast(err.message, 'error');
             }
         }

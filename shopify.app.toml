@@ -26,3 +26,16 @@ redirect_urls = [
   "https://www.faithox.com/api/auth/callback",
   "https://faithox.com/api/auth/callback"
 ]
+
+[network_access]
+# External origins loaded or requested from the Online Store extension
+allowed_sources = [
+  "https://fdjcvpsqossuiljuadkk.supabase.co",
+  "https://cdn.jsdelivr.net",
+  "https://fonts.googleapis.com",
+  "https://fonts.gstatic.com"
+]
+# External storefront link destinations (hostnames only, no https:// or path)
+allowed_navigation_hosts = [
+  "www.faithoxreviews.com"
+]

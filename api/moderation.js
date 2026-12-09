@@ -37,54 +37,61 @@ export default async function handler(req, res) {
 
         // --- GET: FETCH REVIEWS WITH COUNTS & FILTERS ---
         if (req.method === 'GET') {
-            const { filter = 'pending', store, search, limit = 100 } = req.query;
+            const { filter = 'pending', store, search, limit = 100, skipMeta } = req.query;
+            const parsedLimit = Math.min(Math.max(parseInt(limit, 10) || 100, 1), 500);
+            const includeMeta = skipMeta !== '1' && skipMeta !== 'true';
 
-            // 1. Fetch total counts across statuses for top metric cards
-            const { data: allReviews, error: countError } = await supabaseAdmin
+            // 1. Build filtered query
+            let filteredQuery = supabaseAdmin
                 .from('reviews')
-                .select('id, status, store_id');
+                .select('*')
+                .order('created_at', { ascending: false })
+                .limit(parsedLimit);
 
-            let counts = { total: 0, pending: 0, approved: 0, rejected: 0 };
-            const distinctStores = new Set();
+            // Status filter logic
+            if (filter === 'pending') {
+                filteredQuery = filteredQuery.eq('status', 'pending');
+            } else if (filter === 'approved') {
+                filteredQuery = filteredQuery.or('status.eq.approved,status.is.null');
+            } else if (filter === 'rejected') {
+                filteredQuery = filteredQuery.eq('status', 'rejected');
+            }
+            // 'all' fetches without status filter
 
-            if (!countError && allReviews) {
-                counts.total = allReviews.length;
-                allReviews.forEach(r => {
+            // Store filter
+            if (store && store !== 'all') {
+                filteredQuery = filteredQuery.eq('store_id', store);
+            }
+
+            // 2. Run filtered reviews query and metadata scan in parallel (when needed)
+            const metaQuery = includeMeta
+                ? supabaseAdmin.from('reviews').select('status, store_id')
+                : Promise.resolve({ data: null, error: null });
+
+            const [filteredRes, metaRes] = await Promise.all([filteredQuery, metaQuery]);
+
+            const { data: reviews, error: fetchError } = filteredRes;
+            if (fetchError) {
+                console.error('Error fetching reviews for moderation:', fetchError);
+                return res.status(500).json({ error: fetchError.message });
+            }
+
+            let counts = null;
+            let stores = null;
+
+            if (includeMeta && !metaRes.error && metaRes.data) {
+                counts = { total: metaRes.data.length, pending: 0, approved: 0, rejected: 0 };
+                const distinctStores = new Set();
+
+                metaRes.data.forEach(r => {
                     if (r.store_id) distinctStores.add(r.store_id);
                     const st = (r.status || 'approved').toLowerCase();
                     if (st === 'pending') counts.pending++;
                     else if (st === 'rejected') counts.rejected++;
                     else counts.approved++;
                 });
-            }
 
-            // 2. Build filtered query
-            let query = supabaseAdmin
-                .from('reviews')
-                .select('*')
-                .order('created_at', { ascending: false })
-                .limit(parseInt(limit, 10));
-
-            // Status filter logic
-            if (filter === 'pending') {
-                query = query.eq('status', 'pending');
-            } else if (filter === 'approved') {
-                query = query.or('status.eq.approved,status.is.null');
-            } else if (filter === 'rejected') {
-                query = query.eq('status', 'rejected');
-            }
-            // 'all' fetches without status filter
-
-            // Store filter
-            if (store && store !== 'all') {
-                query = query.eq('store_id', store);
-            }
-
-            const { data: reviews, error: fetchError } = await query;
-
-            if (fetchError) {
-                console.error('Error fetching reviews for moderation:', fetchError);
-                return res.status(500).json({ error: fetchError.message });
+                stores = Array.from(distinctStores).sort();
             }
 
             // Optional search filter in memory if provided
@@ -104,8 +111,8 @@ export default async function handler(req, res) {
             return res.status(200).json({
                 success: true,
                 reviews: results,
-                counts: counts,
-                stores: Array.from(distinctStores).sort()
+                ...(counts ? { counts } : {}),
+                ...(stores ? { stores } : {})
             });
         }
 
