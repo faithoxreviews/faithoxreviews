@@ -4,7 +4,11 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Store Profile | Faithox</title>
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <link rel="preconnect" href="https://fdjcvpsqossuiljuadkk.supabase.co" crossorigin>
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
     <style>
         body { background: #f0f1f1; font-family: 'Inter', sans-serif; color: #1e293b; padding: 40px; margin: 0; }
@@ -15,9 +19,13 @@
         .stat-badge { background: #f0f1f1; padding: 8px 16px; border-radius: 12px; font-weight: 600; font-size: 14px; }
         
         .products-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 20px; }
-        .product-card { background: #fdfdfd; padding: 20px; border-radius: 16px; text-decoration: none; color: inherit; display: flex; flex-direction: column; gap: 12px; transition: 0.2s; border: 1px solid #e2e8f0; }
+        .product-card { background: #fdfdfd; padding: 20px; border-radius: 16px; text-decoration: none; color: inherit; display: flex; flex-direction: column; gap: 12px; transition: transform 0.15s ease, border-color 0.15s ease; border: 1px solid #e2e8f0; }
         .product-card:hover { transform: translateY(-3px); border-color: #cbd5e1; }
-        .product-card img { width: 100%; aspect-ratio: 1/1; object-fit: cover; border-radius: 12px; }
+        .product-card:nth-child(n + 9) { content-visibility: auto; contain-intrinsic-size: auto 320px; }
+        @supports not (content-visibility: auto) {
+            .product-card:nth-child(n + 9) { contain: layout style paint; }
+        }
+        .product-card img { width: 100%; aspect-ratio: 1/1; object-fit: cover; border-radius: 12px; background: #e2e8f0; }
     </style>
 </head>
 <body>
@@ -40,47 +48,69 @@
     </div>
 
     <script>
-        const db = supabase.createClient('https://fdjcvpsqossuiljuadkk.supabase.co', 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZkamN2cHNxb3NzdWlsanVhZGtrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzA2MDI5ODYsImV4cCI6MjA4NjE3ODk4Nn0.z2ZutYZi_oLr_wYq6LufLyU3bI3XbRuA33JD8iA5Q6o'); // Insert your key
-        
+        const FALLBACK_IMG = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='250' height='250' viewBox='0 0 250 250'%3E%3Crect width='250' height='250' fill='%23e2e8f0'/%3E%3C/svg%3E";
+
+        function escapeHTML(str) {
+            if (str === null || str === undefined) return '';
+            return String(str).replace(/[&<>'"]/g, tag => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[tag]));
+        }
+
+        function safeImgUrl(url) {
+            if (typeof url === 'string' && /^https?:\/\//i.test(url.trim())) return url.trim();
+            return FALLBACK_IMG;
+        }
+
         async function loadStoreProfile() {
+            const db = window.supabase.createClient('https://fdjcvpsqossuiljuadkk.supabase.co', 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZkamN2cHNxb3NzdWlsanVhZGtrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzA2MDI5ODYsImV4cCI6MjA4NjE3ODk4Nn0.z2ZutYZi_oLr_wYq6LufLyU3bI3XbRuA33JD8iA5Q6o');
             const params = new URLSearchParams(window.location.search);
             const storeId = params.get('id');
-            if (!storeId) return document.body.innerHTML = '<h2>Store ID not found</h2>';
+            if (!storeId) {
+                document.body.innerHTML = '<h2>Store ID not found</h2>';
+                return;
+            }
 
-            // 1. Fetch Store Details
-            const { data: store } = await db.from('stores').select('*').eq('store_id', storeId).single();
-            if (!store) return document.body.innerHTML = '<h2>Store not found</h2>';
+            // Run store details, products list, and review count in parallel
+            const [storeRes, productsRes, countRes] = await Promise.all([
+                db.from('stores').select('*').eq('store_id', storeId).single(),
+                db.from('products').select('*').eq('store_id', storeId),
+                db.from('reviews')
+                    .select('*', { count: 'exact', head: true })
+                    .eq('store_id', storeId)
+                    .or('status.eq.approved,status.is.null')
+            ]);
 
+            const store = storeRes.data;
+            if (!store) {
+                document.body.innerHTML = '<h2>Store not found</h2>';
+                return;
+            }
+
+            const storeTitle = store.display_name || store.domain_name || 'Store Profile';
             document.getElementById('store-header').style.display = 'flex';
-            document.getElementById('store-name').innerText = store.display_name || store.domain_name;
-            document.getElementById('store-domain').innerText = store.domain_name;
-            document.getElementById('store-logo').src = store.logo_url || 'https://via.placeholder.com/100';
-            document.title = (store.display_name || store.domain_name) + " | Faithox";
+            document.getElementById('store-name').innerText = storeTitle;
+            document.getElementById('store-domain').innerText = store.domain_name || '';
+            const logoEl = document.getElementById('store-logo');
+            logoEl.decoding = 'async';
+            logoEl.src = safeImgUrl(store.logo_url);
+            document.title = storeTitle + ' | Faithox';
 
-            // 2. Fetch Store Products
-            const { data: products } = await db.from('products').select('*').eq('store_id', storeId);
+            const products = productsRes.data;
             document.getElementById('product-count').innerText = products ? products.length : 0;
-            
+
             const grid = document.getElementById('products-grid');
             if (!products || products.length === 0) {
                 grid.innerHTML = '<p>No products registered yet.</p>';
             } else {
                 grid.innerHTML = products.map(p => `
-                    <a href="productreviews.html?id=${p.product_id}" class="product-card">
-                        <img src="${p.image_url || 'https://via.placeholder.com/250'}" alt="${p.name}">
-                        <h3 style="margin: 0; font-size: 16px;">${p.name}</h3>
-                        <span style="font-size: 13px; color: #64748b;">★ ${p.rating || '0.0'}</span>
+                    <a href="productreviews.html?id=${encodeURIComponent(p.product_id || '')}" class="product-card">
+                        <img src="${escapeHTML(safeImgUrl(p.image_url))}" alt="${escapeHTML(p.name || 'Product')}" loading="lazy" decoding="async" width="250" height="250">
+                        <h3 style="margin: 0; font-size: 16px;">${escapeHTML(p.name || 'Unnamed Product')}</h3>
+                        <span style="font-size: 13px; color: #64748b;">★ ${escapeHTML(p.rating || '0.0')}</span>
                     </a>
                 `).join('');
             }
 
-            // 3. Fetch Total Approved Reviews for this store
-            let { count, error: countErr } = await db
-                .from('reviews')
-                .select('*', { count: 'exact', head: true })
-                .eq('store_id', storeId)
-                .or('status.eq.approved,status.is.null');
-
+            let { count, error: countErr } = countRes;
             if (countErr && countErr.message && countErr.message.includes('status')) {
                 const fallback = await db
                     .from('reviews')
@@ -91,7 +121,11 @@
             document.getElementById('review-count').innerText = count || 0;
         }
 
-        loadStoreProfile();
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', loadStoreProfile);
+        } else {
+            loadStoreProfile();
+        }
     </script>
 </body>
 </html>

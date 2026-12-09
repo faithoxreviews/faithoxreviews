@@ -5,6 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Business Dashboard | Faithox</title>
    <link rel="icon" href="https://fdjcvpsqossuiljuadkk.supabase.co/storage/v1/object/public/website%20images/my-logo.png" sizes="any" type="image/png"> 
+    <link rel="preconnect" href="https://fdjcvpsqossuiljuadkk.supabase.co" crossorigin>
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 
@@ -37,7 +41,7 @@
 
         /* Menu Buttons */
         .menu-wrapper { margin-top: 6px; }
-        .menu-btn { width: 100%; text-align: left; background: transparent; border: none; padding: 13px 14px; border-radius: 13px; font-size: 14px; font-weight: 450; color: #7c838b; cursor: pointer; transition: all 0.05s; margin-bottom: 5px; display: flex; align-items: center; gap: 12px; }
+        .menu-btn { width: 100%; text-align: left; background: transparent; border: none; padding: 13px 14px; border-radius: 13px; font-size: 14px; font-weight: 450; color: #7c838b; cursor: pointer; transition: background-color 0.1s ease, color 0.1s ease; margin-bottom: 5px; display: flex; align-items: center; gap: 12px; }
         .menu-btn:hover { background: #fdfdfd; }
         .menu-btn.active { background: #fdfdfd; color: #242424; font-weight: 550; }
 
@@ -176,13 +180,17 @@
         }
         .profile-recent-reviews::-webkit-scrollbar { display: none; }
 
-        .product-item { background: #ffffff; border-radius: 20px; padding: 20px; display: flex; flex-direction: column; gap: 12px; border: 1px solid #ededed; transition: 0.2s; flex-shrink: 0; }
+        .product-item { background: #ffffff; border-radius: 20px; padding: 20px; display: flex; flex-direction: column; gap: 12px; border: 1px solid #ededed; transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease; flex-shrink: 0; contain: layout style; }
+        .product-item:nth-child(n + 7) { content-visibility: auto; contain-intrinsic-size: auto none auto 130px; }
+        @supports not (content-visibility: auto) {
+            .product-item:nth-child(n + 7) { contain: layout style paint; }
+        }
         .product-item:hover { transform: translateY(-2px); box-shadow: 0 10px 24px rgba(0,0,0,0.05); border-color: #d1d8e0; }
         .product-info { display: flex; align-items: center; gap: 15px; }
-        .product-img { width: 50px; height: 50px; border-radius: 12px; object-fit: cover; border: 1px solid #e2e8f0; }
+        .product-img { width: 50px; height: 50px; border-radius: 12px; object-fit: cover; border: 1px solid #e2e8f0; flex-shrink: 0; }
         .product-text h3 { font-size: 15px; font-weight: 700; margin-bottom: 2px; color: #242424; }
         .product-text p { font-size: 12px; color: #64748b; font-weight: 500; }
-        .widget-btn { background: #f0f1f1; color: #242424; border: 1px solid #e2e8f0; padding: 10px; border-radius: 10px; font-weight: 600; cursor: pointer; font-size: 13px; transition: 0.2s; width: 100%; text-align: center; }
+        .widget-btn { background: #f0f1f1; color: #242424; border: 1px solid #e2e8f0; padding: 10px; border-radius: 10px; font-weight: 600; cursor: pointer; font-size: 13px; transition: background-color 0.15s ease, color 0.15s ease; width: 100%; text-align: center; }
         .widget-btn:hover { background: #e2e8f0; color: #0f172a; }
 
         /* --- BUSINESS PROFILE TAB --- */
@@ -192,16 +200,16 @@
         .avatar-display img { width: 100%; height: 100%; object-fit: cover; }
         .avatar-actions { display: flex; flex-direction: column; gap: 8px; }
         
-        .btn-outline { background: #ffffff; border: 1px solid #cbd5e1; padding: 10px 18px; border-radius: 12px; font-size: 13px; font-weight: 600; color: #334155; cursor: pointer; transition: all 0.2s; }
+        .btn-outline { background: #ffffff; border: 1px solid #cbd5e1; padding: 10px 18px; border-radius: 12px; font-size: 13px; font-weight: 600; color: #334155; cursor: pointer; transition: background-color 0.15s ease, border-color 0.15s ease; }
         .btn-outline:hover { background: #f8fafc; border-color: #94a3b8; }
         .avatar-hint { font-size: 12px; color: #64748b; margin-top: 4px; display: block; }
 
         .form-group { margin-bottom: 20px; }
         .form-group label { display: block; font-size: 12px; font-weight: 700; color: #64748b; margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.5px; }
-        .form-input { width: 100%; padding: 14px 16px; border-radius: 12px; border: 2px solid #e2e8f0; background: #f9f9f9; color: #242424; font-size: 14px; font-weight: 500; transition: all 0.2s; outline: none; }
+        .form-input { width: 100%; padding: 14px 16px; border-radius: 12px; border: 2px solid #e2e8f0; background: #f9f9f9; color: #242424; font-size: 14px; font-weight: 500; transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease; outline: none; }
         .form-input:focus { border-color: #cbd5e1; background: #ffffff; box-shadow: 0 0 0 3px rgba(242, 242, 242, 0.5); }
 
-        .btn-primary { background: #242424; color: #fdfdfd; border: none; padding: 14px 28px; border-radius: 12px; font-weight: 600; font-size: 15px; cursor: pointer; transition: all 0.2s; margin-top: 10px; width: 100%; text-align: center;}
+        .btn-primary { background: #242424; color: #fdfdfd; border: none; padding: 14px 28px; border-radius: 12px; font-weight: 600; font-size: 15px; cursor: pointer; transition: background-color 0.15s ease, transform 0.15s ease; margin-top: 10px; width: 100%; text-align: center;}
         .btn-primary:hover { background: #1a1a1a; transform: translateY(-1px); }
 
         .status-msg { position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%); padding: 14px 24px; border-radius: 12px; font-size: 14px; font-weight: 600; display: none; z-index: 2000; box-shadow: 0 10px 30px rgba(0,0,0,0.1); }
@@ -209,7 +217,7 @@
         .status-msg.error { background: #fee2e2; color: #991b1b; border: 1px solid #fecaca; display: block; }
 
         /* --- MODALS --- */
-        .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(240, 241, 241, 0.7); backdrop-filter: blur(8px); z-index: 9999; align-items: center; justify-content: center; }
+        .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.45); z-index: 9999; align-items: center; justify-content: center; }
         .modal-overlay.open { display: flex; }
         .modal-content { background: #fdfdfd; padding: 40px; border-radius: 24px; width: 100%; max-width: 550px; position: relative; box-shadow: 0 20px 40px rgba(0,0,0,0.08); }
         .close-modal { position: absolute; top: 24px; right: 24px; background: #f2f2f2; border: none; width: 32px; height: 32px; border-radius: 50%; font-size: 18px; font-weight: 600; color: #64748b; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: 0.2s; }
@@ -650,8 +658,7 @@
                 const customCard = document.getElementById('custom-api-card');
                 if (customCard) customCard.style.display = 'none';
 
-                await fetchBusinessProducts();
-                await fetchReviews();
+                await loadDashboardData(false);
                 return;
             }
 
@@ -684,14 +691,35 @@
             const customCard = document.getElementById('custom-api-card');
             if (customCard) customCard.style.display = 'block';
             
-            // Wait for products to load before anything else
-            await fetchBusinessProducts();
-            
-            // Load their secret keys when dashboard opens
-            await fetchWebhookCredentials();
+            // Load products, webhook credentials, and reviews concurrently
+            await loadDashboardData(true);
+        }
 
-            // Load reviews
-            await fetchReviews();
+        let cachedStoreReviews = null;
+
+        async function loadDashboardData(includeWebhookCredentials = false) {
+            const storeId = await getStoreIdSecurely();
+
+            const productsReq = storeId
+                ? db.from('products').select('*').eq('store_id', storeId).order('created_at', { ascending: false })
+                : Promise.resolve({ data: null, error: { message: 'Store ID missing' } });
+
+            const reviewsReq = storeId
+                ? db.from('reviews').select('*').eq('store_id', storeId).order('created_at', { ascending: false })
+                : Promise.resolve({ data: [], error: null });
+
+            const webhookReq = includeWebhookCredentials
+                ? fetchWebhookCredentials()
+                : Promise.resolve();
+
+            const [prodRes, revRes] = await Promise.all([productsReq, reviewsReq, webhookReq]);
+
+            if (!revRes.error) {
+                cachedStoreReviews = revRes.data || [];
+            }
+
+            renderBusinessProducts(storeId, prodRes.data, prodRes.error, cachedStoreReviews || []);
+            renderReviewsList(revRes.data, revRes.error);
         }
 
         function updateSidebarAndProfileUI() {
@@ -717,27 +745,39 @@
             document.getElementById('profile-email-input').value = currentUser.email;
         }
 
-        // --- FETCH AND RENDER PRODUCTS ---
+        // --- FETCH AND RENDER PRODUCTS (Single batched load, no N+1 loop) ---
         async function fetchBusinessProducts() {
-            // Retrieve the dynamically generated store_id from the user's meta data
             const storeId = await getStoreIdSecurely();
 
-            if(!storeId) {
-                document.getElementById('products-container').innerHTML = `<p style="text-align:center; padding: 20px; color:#ef4444;">Store ID missing. Please recreate your account or contact support.</p>`;
+            if (!storeId) {
+                renderBusinessProducts(null, null, null, []);
                 return;
             }
 
-            // Query the NEW products table using the store_id
-            const { data: products, error: prodErr } = await db
-                .from('products')
-                .select('*')
-                .eq('store_id', storeId)
-                .order('created_at', { ascending: false });
+            const [prodRes, revRes] = await Promise.all([
+                db.from('products').select('*').eq('store_id', storeId).order('created_at', { ascending: false }),
+                cachedStoreReviews !== null
+                    ? Promise.resolve({ data: cachedStoreReviews, error: null })
+                    : db.from('reviews').select('*').eq('store_id', storeId).order('created_at', { ascending: false })
+            ]);
 
+            if (!revRes.error && revRes.data) {
+                cachedStoreReviews = revRes.data;
+            }
+
+            renderBusinessProducts(storeId, prodRes.data, prodRes.error, cachedStoreReviews || []);
+        }
+
+        function renderBusinessProducts(storeId, products, prodErr, allReviews) {
             const container = document.getElementById('products-container');
 
+            if (!storeId) {
+                container.innerHTML = `<p style="text-align:center; padding: 20px; color:#ef4444;">Store ID missing. Please recreate your account or contact support.</p>`;
+                return;
+            }
+
             if (prodErr) {
-                container.innerHTML = `<p style="text-align:center; padding: 20px; color:#ef4444;">Error loading products: ${prodErr.message}</p>`;
+                container.innerHTML = `<p style="text-align:center; padding: 20px; color:#ef4444;">Error loading products: ${escapeHTML(prodErr.message)}</p>`;
                 return;
             }
 
@@ -760,45 +800,55 @@
             }
 
             document.getElementById('stat-products').innerText = products.length;
-            
+
+            // Group all reviews by product_id in O(N) memory instead of making N database calls
+            const reviewsByProduct = new Map();
+            for (const r of (allReviews || [])) {
+                const key = String(r.product_id);
+                let list = reviewsByProduct.get(key);
+                if (!list) {
+                    list = [];
+                    reviewsByProduct.set(key, list);
+                }
+                list.push(r);
+            }
+
             let html = '';
             let totalReviews = 0;
             let totalRatingSum = 0;
             let ratingCount = 0;
+            const fallbackImg = 'https://fdjcvpsqossuiljuadkk.supabase.co/storage/v1/object/public/website%20images/Grade%20Grey.jpg';
 
             for (const product of products) {
-                // Fetch reviews linked to this specific product (using company_id assuming the old structure, or change to product_id if you renamed it)
-                const { data: reviews } = await db.from('reviews').select('rating').eq('product_id', product.product_id);
-                
+                const prodReviews = reviewsByProduct.get(String(product.product_id)) || [];
                 let prodReviewsCount = 0;
-                let prodAvgRating = 0.0;
+                let prodAvgRating = '0.0';
 
-                if (reviews && reviews.length > 0) {
-                    prodReviewsCount = reviews.length;
-                    const prodSum = reviews.reduce((sum, r) => sum + r.rating, 0);
+                if (prodReviews.length > 0) {
+                    prodReviewsCount = prodReviews.length;
+                    const prodSum = prodReviews.reduce((sum, r) => sum + (Number(r.rating) || 0), 0);
                     prodAvgRating = (prodSum / prodReviewsCount).toFixed(1);
-                    
+
                     totalReviews += prodReviewsCount;
                     totalRatingSum += prodSum;
                     ratingCount += prodReviewsCount;
                 }
 
-                // If no custom image, use a grey placeholder
-                const imgUrl = product.image_url || 'https://fdjcvpsqossuiljuadkk.supabase.co/storage/v1/object/public/website%20images/Grade%20Grey.jpg';
-
-                const safeName = escapeHTML(product.name).replace(/'/g, "\\'");
-                const safeWebsite = (product.website || '').replace(/'/g, "\\'");
+                const imgUrl = escapeHTML(product.image_url || fallbackImg);
+                const safeProdId = escapeHTML(product.product_id);
+                const safeNameAttr = escapeHTML(product.name).replace(/'/g, "\\'");
+                const safeWebsiteAttr = escapeHTML(product.website || '').replace(/'/g, "\\'");
                 const actionBtn = activeShopifyDomain 
-                    ? `<button class="widget-btn" onclick="openCodeModal('${product.product_id}', '${safeName}', '${safeWebsite}')" style="background: #f0fdf4; border-color: #86efac; color: #166534; font-weight: 600;">Widget Setup</button>`
-                    : `<button class="widget-btn" onclick="openCodeModal('${product.product_id}', '${safeName}', '${safeWebsite}')">&lt;/&gt; Get Embed Code</button>`;
+                    ? `<button class="widget-btn" onclick="openCodeModal('${safeProdId}', '${safeNameAttr}', '${safeWebsiteAttr}')" style="background: #f0fdf4; border-color: #86efac; color: #166534; font-weight: 600;">Widget Setup</button>`
+                    : `<button class="widget-btn" onclick="openCodeModal('${safeProdId}', '${safeNameAttr}', '${safeWebsiteAttr}')">&lt;/&gt; Get Embed Code</button>`;
 
                 html += `
                     <div class="product-item">
                         <div class="product-info">
-                            <img src="${imgUrl}" class="product-img" alt="Product Image">
+                            <img src="${imgUrl}" class="product-img" alt="Product Image" width="50" height="50" loading="lazy" decoding="async">
                             <div class="product-text">
                                 <h3>${escapeHTML(product.name)}</h3>
-                                <p>ID: ${product.product_id} • ${prodReviewsCount} Reviews • ★ ${prodAvgRating}</p>
+                                <p>ID: ${safeProdId} • ${prodReviewsCount} Reviews • ★ ${prodAvgRating}</p>
                             </div>
                         </div>
                         <div class="product-actions">
@@ -807,7 +857,7 @@
                     </div>
                 `;
             }
-            
+
             container.innerHTML = html;
             document.getElementById('stat-reviews').innerText = totalReviews;
             document.getElementById('stat-rating').innerText = ratingCount > 0 ? (totalRatingSum / ratingCount).toFixed(1) : '0.0';
@@ -1139,11 +1189,19 @@
                 .eq('store_id', storeId)
                 .order('created_at', { ascending: false });
 
+            if (!error) {
+                cachedStoreReviews = reviews || [];
+            }
+
+            renderReviewsList(reviews, error);
+        }
+
+        function renderReviewsList(reviews, error) {
             const container = document.getElementById('reviews-list-container');
             
             if (error) {
                 console.error("Database Error fetching reviews:", error);
-                container.innerHTML = `<p style="color:#ef4444; text-align:center; padding: 20px;">Error loading reviews: ${error.message}</p>`;
+                container.innerHTML = `<p style="color:#ef4444; text-align:center; padding: 20px;">Error loading reviews: ${escapeHTML(error.message)}</p>`;
                 return;
             }
 
@@ -1166,7 +1224,7 @@
                 const reviewContent = review.comment || review.body || '';
 
                 return `
-                <div style="border: 1px solid #e2e8f0; border-radius: 16px; padding: 20px; background: #ffffff;">
+                <div style="border: 1px solid #e2e8f0; border-radius: 16px; padding: 20px; background: #ffffff; contain: layout style;">
                     <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px;">
                         <div>
                             <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 4px;">
@@ -1193,8 +1251,8 @@
                                  <p style="font-size:13px; color:#15803d; margin:0;">${escapeHTML(review.merchant_reply)}</p>
                                </div>`
                             : `<div style="display: flex; gap: 10px;">
-                                 <input type="text" id="reply-input-${review.id}" class="form-input" placeholder="Type a public reply..." style="padding: 10px; font-size: 13px;">
-                                 <button onclick="submitReply('${review.id}')" class="btn-primary" style="margin: 0; padding: 10px 20px; width: auto; font-size: 13px;">Post</button>
+                                 <input type="text" id="reply-input-${escapeHTML(review.id)}" class="form-input" placeholder="Type a public reply..." style="padding: 10px; font-size: 13px;">
+                                 <button onclick="submitReply('${escapeHTML(review.id)}')" class="btn-primary" style="margin: 0; padding: 10px 20px; width: auto; font-size: 13px;">Post</button>
                                </div>`
                         }
                     </div>

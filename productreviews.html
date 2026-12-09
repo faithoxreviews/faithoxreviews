@@ -5,7 +5,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Product Reviews | Faithox</title>
     <link rel="icon" href="https://fdjcvpsqossuiljuadkk.supabase.co/storage/v1/object/public/website%20images/my-logo.png" sizes="any" type="image/png">
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <link rel="preconnect" href="https://fdjcvpsqossuiljuadkk.supabase.co" crossorigin>
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
         /* --- 1. BASE STYLES --- */
@@ -287,13 +291,16 @@
         /* --- SKELETON LOADER STYLES --- */
         .skeleton-anim { 
             background: #e2e8f0; 
-            background-image: linear-gradient(90deg, #e2e8f0 0px, #f8fafc 40px, #e2e8f0 80px); 
-            background-size: 600px; 
-            animation: shine-lines 1.6s infinite linear; 
             border-radius: 8px; 
             pointer-events: none;
         }
-        @keyframes shine-lines { 0% { background-position: -300px; } 100% { background-position: 300px; } }
+        @media (prefers-reduced-motion: no-preference) {
+            .skeleton-anim {
+                animation: shine-lines 1.4s ease-in-out infinite;
+                will-change: opacity;
+            }
+        }
+        @keyframes shine-lines { 0%, 100% { opacity: 1; } 50% { opacity: 0.55; } }
         
         .sk-title { width: 100%; height: 50px; border-radius: 8px; color: transparent !important; }
         .skel-exact-rating { width: 140px !important; height: 28px !important; border-color: transparent !important; box-shadow: none !important; padding: 0 !important; }
@@ -395,7 +402,7 @@
         #reviews-list > div:last-child { margin-right: 0; }
 
         .carousel-controls { display: none; align-items: center; justify-content: center; gap: 12px; width: 100%; z-index: 10; }
-        .scroll-btn { width: 40px; height: 40px; border-radius: 50%; background: #fdfdfd; border: none; display: flex; align-items: center; justify-content: center; cursor: pointer; z-index: 10; color: #2a2a2a; outline: none; transition: all 0.2s ease; }
+        .scroll-btn { width: 40px; height: 40px; border-radius: 50%; background: #fdfdfd; border: none; display: flex; align-items: center; justify-content: center; cursor: pointer; z-index: 10; color: #2a2a2a; outline: none; transition: transform 0.2s ease, background-color 0.2s ease, opacity 0.2s ease; }
         .scroll-btn:hover:not(:disabled) { background: #dcdcdc; }
         .scroll-btn svg { width: 24px; height: 24px; stroke-width: 3; }
         
@@ -422,8 +429,9 @@
         /* --- REVIEW CARDS (UPDATED HOVER EFFECT) --- */
         .review-item-main { 
             background: #fdfdfd; border-radius: 32px; padding: 24px; width: 380px; height: 200px; flex-shrink: 0;
-            transition: all 0.1s ease; display: flex; flex-direction: column; gap: 12px; cursor: pointer; text-align: left;
-            position: relative; overflow: hidden; border: 2px solid transparent; scroll-snap-align: start; margin-right: 10px; 
+            transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease; display: flex; flex-direction: column; gap: 12px; cursor: pointer; text-align: left;
+            position: relative; overflow: hidden; border: 2px solid transparent; scroll-snap-align: start; margin-right: 10px;
+            contain: layout style;
         }
         .review-item-main:hover { background: #dcdcdc; }
 
@@ -443,7 +451,7 @@
         .review-body { font-size: 14px; color: #242424; line-height: 1.5; margin-bottom: 4px; display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical; overflow: hidden; text-overflow: ellipsis; }
 
         /* --- MODALS (NEW WIDE RECTANGULAR LAYOUT) --- */
-        #review-modal { display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.75); z-index: 99990; align-items: center; justify-content: center; backdrop-filter: blur(8px); padding: 20px; }
+        #review-modal { display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.8); z-index: 99990; align-items: center; justify-content: center; padding: 20px; }
         #review-modal.open { display: flex; }
         
         .rm-content { 
@@ -476,7 +484,7 @@
         .rm-photo-col img:hover { opacity: 0.85; }
 
         /* Review Modal Slider Nav Buttons */
-        .rm-nav-btn { position: absolute; top: 50%; transform: translateY(-50%); width: 50px; height: 50px; border-radius: 50%; background: #fdfdfd; border: none; display: flex; align-items: center; justify-content: center; cursor: pointer; z-index: 99995; color: #1e293b; transition: all 0.2s ease; box-shadow: 0 10px 25px rgba(0,0,0,0.1); }
+        .rm-nav-btn { position: absolute; top: 50%; transform: translateY(-50%); width: 50px; height: 50px; border-radius: 50%; background: #fdfdfd; border: none; display: flex; align-items: center; justify-content: center; cursor: pointer; z-index: 99995; color: #1e293b; transition: transform 0.2s ease, background-color 0.2s ease, opacity 0.2s ease; box-shadow: 0 10px 25px rgba(0,0,0,0.1); }
         .rm-nav-btn:hover:not(:disabled) { background: #f1f5f9; transform: translateY(-50%) scale(1.05); }
         .rm-nav-btn:disabled { opacity: 0.4; cursor: not-allowed; }
         .rm-nav-btn svg { width: 24px; height: 24px; stroke-width: 2.5; stroke: currentColor; fill: none; stroke-linecap: round; stroke-linejoin: round; }
@@ -484,7 +492,7 @@
         .rm-left { left: calc(50% - 500px); }
         .rm-right { right: calc(50% - 500px); }
 
-        #lightbox { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.85); z-index: 99999; align-items: center; justify-content: center; backdrop-filter: blur(10px); }
+        #lightbox { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.88); z-index: 99999; align-items: center; justify-content: center; }
         #lightbox.open { display: flex; }
         #lightbox img { max-width: 90vw; max-height: 85vh; border-radius: 12px; object-fit: contain; }
         #lightbox-close { position: absolute; top: 24px; right: 24px; color: #fff; cursor: pointer; font-size: 28px; font-weight: 300; line-height: 1; opacity: 0.7; transition: 0.2s; }
@@ -740,7 +748,7 @@
         </div>
         <div class="rectangular-hole">
             <div class="product-img-frame skeleton-anim" id="img-frame">
-                <img id="dynamic-company-img" src="" alt="Product Image" class="top-bar-img" style="opacity: 0; transition: opacity 0.3s ease-in-out;">
+                <img id="dynamic-company-img" src="" alt="Product Image" class="top-bar-img" decoding="async" style="opacity: 0; transition: opacity 0.3s ease-in-out;">
             </div>
             <div class="hole-info-box">
                 <div class="hole-info-text-col">
@@ -957,41 +965,14 @@
         // --- PROGRESS BAR GLOBALS & ROUTING ---
         let progressInterval;
         window.navigateTo = (url) => {
-            const bar = document.getElementById('pro-progress-bar');
-            if (!bar) { window.location.href = url; return; }
-
             clearInterval(progressInterval);
-            
-            // 1. Reset and Show immediately
-            bar.style.transition = 'none';
-            bar.style.opacity = '1';
-            bar.style.width = '0%';
-            void bar.offsetWidth; // Force DOM repaint
-
-            // 2. Initial Fast Jump
-            bar.style.transition = 'width 0.2s ease-out';
-            let currentWidth = Math.random() * 15 + 15; // 15% to 30%
-            bar.style.width = currentWidth + '%';
-
-            // 3. Trickle (simulate network loading)
-            progressInterval = setInterval(() => {
-                currentWidth += Math.random() * 5 + 2; // Add 2% to 7%
-                if (currentWidth > 85) currentWidth = 85; 
-                bar.style.transition = 'width 0.2s ease';
-                bar.style.width = currentWidth + '%';
-            }, 200);
-
-            // 4. Snap to 100% and redirect
-            setTimeout(() => {
-                clearInterval(progressInterval);
+            const bar = document.getElementById('pro-progress-bar');
+            if (bar) {
                 bar.style.transition = 'width 0.15s ease-out';
+                bar.style.opacity = '1';
                 bar.style.width = '100%';
-                
-                // Wait for the 100% animation to finish before destroying the page
-                setTimeout(() => {
-                    window.location.href = url;
-                }, 150);
-            }, 300); // Fake delay to allow trickle to be seen
+            }
+            window.location.href = url;
         };
 
         // BFCache reset for progress bar (when user clicks 'back' button)
@@ -1113,10 +1094,13 @@
             const hasPhotos = r.parsedPhotos && r.parsedPhotos.length > 0;
             let photosHtml = '';
             if (hasPhotos) {
-                photosHtml = `<div class="rm-photo-col">` + r.parsedPhotos.map(url => `<img src="${url}" onclick="openLightbox('${url}')">`).join('') + `</div>`;
+                photosHtml = `<div class="rm-photo-col">` + r.parsedPhotos.map(url => {
+                    const safePhoto = escapeHTML(url);
+                    return `<img src="${safePhoto}" loading="lazy" decoding="async" onclick="openLightbox('${safePhoto}')">`;
+                }).join('') + `</div>`;
             }
 
-            const authorAvatarHtml = r.avatar_url ? `<img src="${escapeHTML(r.avatar_url)}" style="width: 100%; height: 100%; object-fit: cover; border-radius: 50%;">` : initials;
+            const authorAvatarHtml = r.avatar_url ? `<img src="${escapeHTML(r.avatar_url)}" decoding="async" style="width: 100%; height: 100%; object-fit: cover; border-radius: 50%;">` : initials;
             const container = document.getElementById('rm-body-container');
             
             // Smooth fade effect between slides
@@ -1187,179 +1171,223 @@
 
         function renderExactStars(rating, containerId, size = 20, fillColor = "#10B981") {
             const container = document.getElementById(containerId);
-            if(!container) return;
-            container.innerHTML = ''; container.style.display = 'flex'; container.style.gap = '4px'; container.style.justifyContent = 'center'; container.style.alignItems = 'center';
-            let useEmpty = "#e2e8f0";
+            if (!container) return;
+            container.style.display = 'flex';
+            container.style.gap = '4px';
+            container.style.justifyContent = 'center';
+            container.style.alignItems = 'center';
+            const useEmpty = "#e2e8f0";
+            const parts = [];
             for (let i = 1; i <= 5; i++) {
-                let fillPercent = rating >= i ? 100 : (rating > i - 1 ? (rating - (i - 1)) * 100 : 0);
-                const starId = `grad-${containerId}-${i}-${Math.random().toString(36).substr(2,5)}`;
-                container.innerHTML += `
-                <svg width="${size}" height="${size}" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                    <defs><linearGradient id="${starId}" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="${fillPercent}%" stop-color="${fillColor}" /><stop offset="${fillPercent}%" stop-color="${useEmpty}" /></linearGradient></defs>
-                    <path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21 12 17.27z" fill="url(#${starId})"/>
-                </svg>`;
+                const fillPercent = rating >= i ? 100 : (rating > i - 1 ? (rating - (i - 1)) * 100 : 0);
+                const starId = `grad-${containerId}-${i}-${Math.random().toString(36).slice(2, 7)}`;
+                parts.push(
+                    `<svg width="${size}" height="${size}" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">` +
+                    `<defs><linearGradient id="${starId}" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="${fillPercent}%" stop-color="${fillColor}" /><stop offset="${fillPercent}%" stop-color="${useEmpty}" /></linearGradient></defs>` +
+                    `<path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21 12 17.27z" fill="url(#${starId})"/>` +
+                    `</svg>`
+                );
             }
+            container.innerHTML = parts.join('');
         }
 
         const SUPABASE_URL = 'https://fdjcvpsqossuiljuadkk.supabase.co';
         const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZkamN2cHNxb3NzdWlsanVhZGtrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzA2MDI5ODYsImV4cCI6MjA4NjE3ODk4Nn0.z2ZutYZi_oLr_wYq6LufLyU3bI3XbRuA33JD8iA5Q6o';
-        const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+        let db = null;
 
         const params = new URLSearchParams(window.location.search);
         const companyId = params.get('id');
         let currentUser = null;
-        let loadedReviews = []; 
+        let loadedReviews = [];
 
-        // --- CORE LOADING LOGIC (STRICT HIERARCHY) ---
-        async function init() {
-            const params = new URLSearchParams(window.location.search);
-            const targetId = params.get('id'); 
-            
-            if (!targetId) return;
-
-            // 1. Fetch exact product by its unique ID
-            const companyData = await loadCompanyDetails(targetId);
-            
-            // 2. Fetch reviews strictly using the exact UUID (or the name as a fallback) to prevent cross-contamination
-            if (companyData) {
-                await loadReviews(companyData.product_id, companyData.name); 
-            }
-        }
-        
-        async function loadCompanyDetails(searchParam) {
-            const isId = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(searchParam) || /^\d+$/.test(searchParam);
-            
-            let query = db.from('products').select('*');
-            if (isId) {
-                query = query.eq('product_id', searchParam);
-            } else {
-                query = query.ilike('name', searchParam);
-            }
-
-            const { data, error } = await query;
-            
-            if (error || !data || data.length === 0) {
-                console.error("Store/Product not found");
-                return null;
-            }
-
-            const co = data[0];
-
-            // --- UI Updates ---
+        function applyProductHeader(co) {
             document.getElementById('img-frame').classList.remove('skeleton-anim');
             document.getElementById('dynamic-company-img').style.opacity = '1';
-            
+
             const titleEl = document.getElementById('dynamic-company-name');
             titleEl.classList.remove('skeleton-anim', 'sk-title');
             document.getElementById('exact-rating-box').classList.remove('skeleton-anim', 'skel-exact-rating');
             document.getElementById('top-review-count-badge').classList.remove('skeleton-anim', 'skel-exact-rating');
             document.getElementById('rating-square-box').classList.remove('skeleton-anim', 'skel-rating-square');
 
-            document.title = escapeHTML(co.name) + ' | Faithox';
-            titleEl.innerText = co.name;
+            document.title = (co.name || 'Product') + ' | Faithox';
+            titleEl.innerText = co.name || '';
 
-            if (co.image_url || co.logo_url || co.image) {
-                document.getElementById('dynamic-company-img').src = co.image_url || co.logo_url || co.image;
+            const imgSrc = co.image_url || co.logo_url || co.image;
+            if (imgSrc && /^https?:\/\//i.test(imgSrc)) {
+                document.getElementById('dynamic-company-img').src = imgSrc;
             }
-            if (co.website) {
+            if (co.website && /^https?:\/\//i.test(co.website)) {
                 document.getElementById('dynamic-company-link').href = co.website;
             }
 
-            updateVisualRatings(parseFloat(co.rating) || 0); 
-            
+            updateVisualRatings(parseFloat(co.rating) || 0);
+
             const tempCount = co.reviews_count || 0;
             const tempCountStr = tempCount + (tempCount === 1 ? ' review' : ' reviews');
             document.getElementById('big-rating-count').innerText = tempCountStr;
             document.getElementById('top-review-count-text').innerText = tempCountStr;
+        }
 
-            // --- 1. FETCH & RENDER PRODUCT ANALYTICS (TOP BAR) ---
+        function applyProductAnalytics(prodAnalytics) {
             const trustBadge = document.getElementById('trust-score-badge');
             const velocityBadge = document.getElementById('velocity-badge');
-            
             trustBadge.classList.remove('skeleton-anim', 'skel-exact-rating');
             velocityBadge.classList.remove('skeleton-anim', 'skel-exact-rating');
 
-            if (co.product_id) {
-                const { data: prodAnalytics } = await db.from('product_analytics').select('*').eq('product_id', co.product_id).single();
-                
-                if (prodAnalytics) {
-                    trustBadge.style.display = 'inline-flex';
-                    document.getElementById('trust-score-text').innerText = `Trust Score: ${prodAnalytics.product_trust_score || 400}`;
-                    
-                    velocityBadge.style.display = 'inline-flex';
-                    document.getElementById('velocity-text').innerText = `+${prodAnalytics.review_velocity_30d || 0} this month`;
-                } else {
-                    trustBadge.style.display = 'none';
-                    velocityBadge.style.display = 'none';
-                }
+            if (prodAnalytics) {
+                trustBadge.style.display = 'inline-flex';
+                document.getElementById('trust-score-text').innerText = `Trust Score: ${prodAnalytics.product_trust_score || 400}`;
+                velocityBadge.style.display = 'inline-flex';
+                document.getElementById('velocity-text').innerText = `+${prodAnalytics.review_velocity_30d || 0} this month`;
             } else {
                 trustBadge.style.display = 'none';
                 velocityBadge.style.display = 'none';
             }
-
-            // --- 2. FETCH & RENDER STORE OWNER & STORE ANALYTICS (SIDE BOX) ---
-            if (co.store_id) {
-                const { data: storeData } = await db.from('stores').select('domain_name').eq('store_id', co.store_id).single();
-                
-                if (storeData && storeData.domain_name) {
-                    const ownerName = storeData.domain_name;
-                    document.getElementById('side-box-skel').style.display = 'none';
-                    document.getElementById('side-box-content').style.display = 'flex';
-                    document.getElementById('side-comp-name-display').innerText = ownerName;
-                    // This links the button to the new store profile page, passing the store_id in the URL
-                    document.getElementById('side-comp-profile').href = `storeprofile.html?id=${co.store_id}`;
-                    document.getElementById('top-left-brand').innerText = `product from ${ownerName}`;
-                    
-                    const { data: storeAnalytics } = await db.from('store_analytics').select('*').eq('store_id', co.store_id).single();
-                    
-                    if (storeAnalytics) {
-                        document.getElementById('store-analytics-badges').style.display = 'flex';
-                        document.getElementById('store-trust-text').innerText = `Store Trust: ${storeAnalytics.store_trust_score || 400}`;
-                        document.getElementById('store-velocity-text').innerText = `+${storeAnalytics.review_velocity_30d || 0} store reviews/mo`;
-                        
-                        if(storeAnalytics.response_rate > 0) {
-                            document.getElementById('store-response-badge').style.display = 'inline-flex';
-                            document.getElementById('store-response-text').innerText = `${storeAnalytics.response_rate}% reply rate`;
-                        } else {
-                            document.getElementById('store-response-badge').style.display = 'none';
-                        }
-                    }
-                } else {
-                    document.getElementById('side-box-skel').style.display = 'none';
-                }
-            } else {
-                document.getElementById('side-box-skel').style.display = 'none';
-            }
-            
-            return co;
         }
 
-        async function loadReviews(exactUuid, exactName) {
-            // First we try to grab approved reviews strictly linked to the UUID
-            let { data: reviews, error: revError } = await db.from('reviews')
-                .select('*')
-                .eq('product_id', exactUuid) 
+        function applyStoreSection(storeId, storeData, storeAnalytics) {
+            const skelEl = document.getElementById('side-box-skel');
+            if (!storeId || !storeData || !storeData.domain_name) {
+                skelEl.style.display = 'none';
+                return;
+            }
+
+            const ownerName = storeData.domain_name;
+            skelEl.style.display = 'none';
+            document.getElementById('side-box-content').style.display = 'flex';
+            document.getElementById('side-comp-name-display').innerText = ownerName;
+            document.getElementById('side-comp-profile').href = `storeprofile.html?id=${encodeURIComponent(storeId)}`;
+            document.getElementById('top-left-brand').innerText = `product from ${ownerName}`;
+
+            if (storeAnalytics) {
+                document.getElementById('store-analytics-badges').style.display = 'flex';
+                document.getElementById('store-trust-text').innerText = `Store Trust: ${storeAnalytics.store_trust_score || 400}`;
+                document.getElementById('store-velocity-text').innerText = `+${storeAnalytics.review_velocity_30d || 0} store reviews/mo`;
+
+                if (storeAnalytics.response_rate > 0) {
+                    document.getElementById('store-response-badge').style.display = 'inline-flex';
+                    document.getElementById('store-response-text').innerText = `${storeAnalytics.response_rate}% reply rate`;
+                } else {
+                    document.getElementById('store-response-badge').style.display = 'none';
+                }
+            }
+        }
+
+        async function fetchApprovedReviewsByField(field, value, useIlike = false) {
+            const applyFilter = (q) => useIlike ? q.ilike(field, value) : q.eq(field, value);
+            let { data, error } = await applyFilter(db.from('reviews').select('*'))
                 .or('status.eq.approved,status.is.null')
                 .order('created_at', { ascending: false });
 
-            if (revError && revError.message && revError.message.includes('status')) {
-                const fallback = await db.from('reviews')
-                    .select('*')
-                    .eq('product_id', exactUuid) 
+            if (error && error.message && error.message.includes('status')) {
+                const fallback = await applyFilter(db.from('reviews').select('*'))
                     .order('created_at', { ascending: false });
-                reviews = fallback.data;
+                data = fallback.data;
             }
+            return data;
+        }
 
-            // Fallback: If reviews were accidentally saved under the product's text name instead of the UUID, fetch those
-            if (!reviews || reviews.length === 0) {
-                const { data: nameReviews } = await db.from('reviews')
-                    .select('*')
-                    .ilike('product_id', exactName) 
-                    .or('status.eq.approved,status.is.null')
-                    .order('created_at', { ascending: false });
-                reviews = nameReviews;
+        async function loadReviewsData(exactUuid, exactName) {
+            let reviews = exactUuid ? await fetchApprovedReviewsByField('product_id', exactUuid, false) : [];
+            if ((!reviews || reviews.length === 0) && exactName) {
+                reviews = await fetchApprovedReviewsByField('product_id', exactName, true);
             }
-                
+            return reviews;
+        }
+
+        // --- CORE LOADING LOGIC (PARALLEL WAVES) ---
+        async function init() {
+            if (!window.supabase) return;
+            db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+            const targetId = params.get('id');
+            if (!targetId) return;
+
+            const isId = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(targetId) || /^\d+$/.test(targetId);
+
+            if (isId) {
+                // Wave 1: Fetch product details, product analytics, and approved reviews simultaneously
+                const [prodRes, analyticsRes, reviewsRes] = await Promise.all([
+                    db.from('products').select('*').eq('product_id', targetId),
+                    db.from('product_analytics').select('*').eq('product_id', targetId).single(),
+                    db.from('reviews')
+                        .select('*')
+                        .eq('product_id', targetId)
+                        .or('status.eq.approved,status.is.null')
+                        .order('created_at', { ascending: false })
+                ]);
+
+                const co = prodRes.data && prodRes.data[0];
+                if (prodRes.error || !co) {
+                    console.error("Store/Product not found");
+                    return;
+                }
+
+                applyProductHeader(co);
+                applyProductAnalytics(analyticsRes.data);
+
+                const needStatusFallback = !!(reviewsRes.error && reviewsRes.error.message && reviewsRes.error.message.includes('status'));
+                const initialReviews = reviewsRes.data;
+                const needFallbackReviews = needStatusFallback || (!initialReviews || initialReviews.length === 0);
+
+                if (!needFallbackReviews) {
+                    renderReviewsList(initialReviews);
+                }
+
+                // Wave 2: Store owner + store analytics (+ review fallback if needed) in parallel
+                const storePromise = co.store_id
+                    ? Promise.all([
+                        db.from('stores').select('domain_name').eq('store_id', co.store_id).single(),
+                        db.from('store_analytics').select('*').eq('store_id', co.store_id).single()
+                    ])
+                    : Promise.resolve([null, null]);
+
+                const fallbackRevPromise = needFallbackReviews
+                    ? (async () => {
+                        let rev = null;
+                        if (needStatusFallback) {
+                            const fb = await db.from('reviews').select('*').eq('product_id', co.product_id || targetId).order('created_at', { ascending: false });
+                            rev = fb.data;
+                        }
+                        if ((!rev || rev.length === 0) && co.name) {
+                            rev = await fetchApprovedReviewsByField('product_id', co.name, true);
+                        }
+                        return rev;
+                    })()
+                    : Promise.resolve(null);
+
+                const [[storeRes, storeAnalyticsRes], fallbackReviews] = await Promise.all([storePromise, fallbackRevPromise]);
+                applyStoreSection(co.store_id, storeRes && storeRes.data, storeAnalyticsRes && storeAnalyticsRes.data);
+
+                if (needFallbackReviews) {
+                    renderReviewsList(fallbackReviews || []);
+                }
+            } else {
+                // Name-based lookup: resolve exact product first, then fetch analytics + store + reviews concurrently
+                const { data: prodData, error: prodErr } = await db.from('products').select('*').ilike('name', targetId);
+                const co = !prodErr && prodData && prodData[0];
+                if (!co) {
+                    console.error("Store/Product not found");
+                    return;
+                }
+
+                applyProductHeader(co);
+
+                const [analyticsRes, storeRes, storeAnalyticsRes, reviews] = await Promise.all([
+                    co.product_id ? db.from('product_analytics').select('*').eq('product_id', co.product_id).single() : Promise.resolve({ data: null }),
+                    co.store_id ? db.from('stores').select('domain_name').eq('store_id', co.store_id).single() : Promise.resolve({ data: null }),
+                    co.store_id ? db.from('store_analytics').select('*').eq('store_id', co.store_id).single() : Promise.resolve({ data: null }),
+                    loadReviewsData(co.product_id, co.name)
+                ]);
+
+                applyProductAnalytics(analyticsRes && analyticsRes.data);
+                applyStoreSection(co.store_id, storeRes && storeRes.data, storeAnalyticsRes && storeAnalyticsRes.data);
+                renderReviewsList(reviews);
+            }
+        }
+
+        function renderReviewsList(reviews) {
             const list = document.getElementById('reviews-list');
             list.innerHTML = '';
             const controlsContainer = document.getElementById('carousel-controls');
@@ -1369,7 +1397,7 @@
                 buildRatingBars([]);
                 document.getElementById('big-rating-count').innerText = '0 reviews';
                 document.getElementById('top-review-count-text').innerText = '0 reviews';
-                controlsContainer.style.display = 'none'; 
+                controlsContainer.style.display = 'none';
                 return;
             }
 
@@ -1379,8 +1407,11 @@
 
             const totalRatingSum = reviews.reduce((sum, rev) => sum + (rev.rating || 0), 0);
             updateVisualRatings(totalRatingSum / reviews.length);
-            loadedReviews = reviews; 
+            loadedReviews = reviews;
             buildRatingBars(reviews);
+
+            const starSvg = `<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21 12 17.27z"/></svg>`;
+            const frag = document.createDocumentFragment();
 
             reviews.forEach(r => {
                 const date = new Date(r.created_at).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
@@ -1390,31 +1421,36 @@
                 let photoUrls = [];
                 try {
                     if (r.photos) {
-                        let parsed = Array.isArray(r.photos) ? r.photos : 
-                                     (r.photos.trim().startsWith('[') ? JSON.parse(r.photos) : 
-                                     (r.photos.trim().startsWith('{') ? r.photos.trim().slice(1, -1).split(',').map(s => s.replace(/^"|"$/g, '').trim()) : 
+                        const parsed = Array.isArray(r.photos) ? r.photos :
+                                     (r.photos.trim().startsWith('[') ? JSON.parse(r.photos) :
+                                     (r.photos.trim().startsWith('{') ? r.photos.trim().slice(1, -1).split(',').map(s => s.replace(/^"|"$/g, '').trim()) :
                                      (r.photos.trim().startsWith('http') ? [r.photos.trim()] : [])));
                         photoUrls = parsed.filter(u => typeof u === 'string' && u.startsWith('http'));
                     }
                 } catch(e) {}
                 r.parsedPhotos = photoUrls;
 
-                const starSvg = `<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21 12 17.27z"/></svg>`;
-                let starsHtml = ''; for(let i=1; i<=5; i++) starsHtml += `<span class="star ${i <= r.rating ? 'filled' : ''}">${starSvg}</span>`;
-                let ratingPill = `<div class="rating-pill rating-${r.rating}">${starsHtml}</div>`;
+                let starsHtml = '';
+                for (let i = 1; i <= 5; i++) starsHtml += `<span class="star ${i <= r.rating ? 'filled' : ''}">${starSvg}</span>`;
+                const ratingPill = `<div class="rating-pill rating-${r.rating}">${starsHtml}</div>`;
 
                 let photoHtml = '';
                 if (photoUrls.length > 0) {
-                    let imagesHtml = photoUrls.length === 1 ? `<img src="${photoUrls[0]}" style="width: 100%; aspect-ratio: 1 / 1; border-radius: 8px; object-fit: cover; border: 1px solid #e2e8f0; flex-shrink: 0;">` :
-                                     photoUrls.length === 2 ? `<div style="position: relative; width: 100%; aspect-ratio: 1 / 1;"><img src="${photoUrls[0]}" style="position: absolute; top: 0; left: 0; width: 85%; aspect-ratio: 1 / 1; border-radius: 8px; object-fit: cover; border: 1px solid #e2e8f0; transform: rotate(-6deg); z-index: 1;"><img src="${photoUrls[1]}" style="position: absolute; bottom: 0; right: 0; width: 85%; aspect-ratio: 1 / 1; border-radius: 8px; object-fit: cover; border: 1px solid #e2e8f0; transform: rotate(6deg); z-index: 2; box-shadow: -2px 2px 6px rgba(0,0,0,0.1);"></div>` :
-                                     `<div style="position: relative; width: 100%; aspect-ratio: 1 / 1;"><img src="${photoUrls[0]}" style="position: absolute; top: 0; left: 0; width: 75%; aspect-ratio: 1 / 1; border-radius: 8px; object-fit: cover; border: 1px solid #e2e8f0; transform: rotate(-12deg); z-index: 1;"><img src="${photoUrls[1]}" style="position: absolute; top: 12.5%; left: 12.5%; width: 75%; aspect-ratio: 1 / 1; border-radius: 8px; object-fit: cover; border: 1px solid #e2e8f0; transform: rotate(0deg); z-index: 2; box-shadow: 0 2px 6px rgba(0,0,0,0.1);"><img src="${photoUrls[2]}" style="position: absolute; bottom: 0; right: 0; width: 75%; aspect-ratio: 1 / 1; border-radius: 8px; object-fit: cover; border: 1px solid #e2e8f0; transform: rotate(12deg); z-index: 3; box-shadow: -2px 2px 6px rgba(0,0,0,0.1);"></div>`;
+                    const p0 = escapeHTML(photoUrls[0]);
+                    const p1 = photoUrls[1] ? escapeHTML(photoUrls[1]) : '';
+                    const p2 = photoUrls[2] ? escapeHTML(photoUrls[2]) : '';
+                    const imagesHtml = photoUrls.length === 1
+                        ? `<img src="${p0}" loading="lazy" decoding="async" style="width: 100%; aspect-ratio: 1 / 1; border-radius: 8px; object-fit: cover; border: 1px solid #e2e8f0; flex-shrink: 0;">`
+                        : photoUrls.length === 2
+                        ? `<div style="position: relative; width: 100%; aspect-ratio: 1 / 1;"><img src="${p0}" loading="lazy" decoding="async" style="position: absolute; top: 0; left: 0; width: 85%; aspect-ratio: 1 / 1; border-radius: 8px; object-fit: cover; border: 1px solid #e2e8f0; transform: rotate(-6deg); z-index: 1;"><img src="${p1}" loading="lazy" decoding="async" style="position: absolute; bottom: 0; right: 0; width: 85%; aspect-ratio: 1 / 1; border-radius: 8px; object-fit: cover; border: 1px solid #e2e8f0; transform: rotate(6deg); z-index: 2; box-shadow: -2px 2px 6px rgba(0,0,0,0.1);"></div>`
+                        : `<div style="position: relative; width: 100%; aspect-ratio: 1 / 1;"><img src="${p0}" loading="lazy" decoding="async" style="position: absolute; top: 0; left: 0; width: 75%; aspect-ratio: 1 / 1; border-radius: 8px; object-fit: cover; border: 1px solid #e2e8f0; transform: rotate(-12deg); z-index: 1;"><img src="${p1}" loading="lazy" decoding="async" style="position: absolute; top: 12.5%; left: 12.5%; width: 75%; aspect-ratio: 1 / 1; border-radius: 8px; object-fit: cover; border: 1px solid #e2e8f0; transform: rotate(0deg); z-index: 2; box-shadow: 0 2px 6px rgba(0,0,0,0.1);"><img src="${p2}" loading="lazy" decoding="async" style="position: absolute; bottom: 0; right: 0; width: 75%; aspect-ratio: 1 / 1; border-radius: 8px; object-fit: cover; border: 1px solid #e2e8f0; transform: rotate(12deg); z-index: 3; box-shadow: -2px 2px 6px rgba(0,0,0,0.1);"></div>`;
                     photoHtml = `<div style="display: flex; flex-direction: column; width: 30%; flex-shrink: 0; margin-top: 46px;">${imagesHtml}</div>`;
                 }
 
-                const authorAvatarHtml = r.avatar_url ? `<img src="${escapeHTML(r.avatar_url)}" style="width: 100%; height: 100%; object-fit: cover; border-radius: 50%;">` : initials;
+                const authorAvatarHtml = r.avatar_url ? `<img src="${escapeHTML(r.avatar_url)}" loading="lazy" decoding="async" style="width: 100%; height: 100%; object-fit: cover; border-radius: 50%;">` : escapeHTML(initials);
                 const div = document.createElement('div');
                 div.className = 'review-item-main';
-                div.setAttribute('onclick', `openReviewModal('${r.id}')`);
+                div.setAttribute('onclick', `openReviewModal('${escapeHTML(r.id)}')`);
                 div.innerHTML = `
     ${r.merchant_reply ? `<span style="position: absolute; bottom: 10px; left: 24px; color: #16a34a; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; z-index: 10; display: inline-flex; align-items: center; gap: 5px;"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 10 20 15 15 20"></polyline><path d="M4 4v7a4 4 0 0 0 4 4h12"></path></svg>Company Replied</span>` : ''}
     <div style="display: flex; width: 100%; height: 100%; gap: 15px;">
@@ -1438,14 +1474,16 @@
                         ${photoHtml}
                     </div>
                 `;
-                list.appendChild(div);
+                frag.appendChild(div);
             });
 
+            list.appendChild(frag);
+
             if (reviews.length <= 1) {
-                controlsContainer.style.display = 'none'; 
+                controlsContainer.style.display = 'none';
             } else {
                 controlsContainer.style.display = 'flex';
-                setTimeout(updateCarouselUI, 100); 
+                requestAnimationFrame(updateCarouselUI);
             }
         }
 
@@ -1455,17 +1493,25 @@
             const total = reviews.length || 1;
             const barsEl = document.getElementById('rating-bars');
             barsEl.innerHTML = '';
+            const frag = document.createDocumentFragment();
             [5, 4, 3, 2, 1].forEach(star => {
                 const pct = Math.round((counts[star] / total) * 100);
                 const row = document.createElement('div');
                 row.className = 'rating-bar-row';
                 row.innerHTML = `<span class="rating-bar-label">${star}</span><div class="rating-bar-track"><div class="rating-bar-fill" style="width:0%" data-target="${pct}%"></div></div><span class="rating-bar-pct">${pct}%</span>`;
-                barsEl.appendChild(row);
+                frag.appendChild(row);
             });
-            setTimeout(() => { barsEl.querySelectorAll('.rating-bar-fill').forEach(el => { el.style.width = el.dataset.target; }); }, 100);
+            barsEl.appendChild(frag);
+            requestAnimationFrame(() => requestAnimationFrame(() => {
+                barsEl.querySelectorAll('.rating-bar-fill').forEach(el => { el.style.width = el.dataset.target; });
+            }));
         }
 
-        init();
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', init);
+        } else {
+            init();
+        }
     </script>
 </body>
 </html>

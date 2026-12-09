@@ -45,39 +45,58 @@ export default async function handler(req, res) {
     }
     const shopifyData = await shopifyRes.json();
     const shopifyProducts = shopifyData.products || [];
+    const fallbackImg = 'https://fdjcvpsqossuiljuadkk.supabase.co/storage/v1/object/public/website%20images/Grade%20Grey.jpg';
 
-    let syncedCount = 0;
-
-    // 3. Save products safely into your Supabase database
-    for (const sp of shopifyProducts) {
-      const productPayload = {
-        store_id: shop,
-        product_id: sp.id.toString(),
-        name: sp.title,
-        image_url: sp.images && sp.images.length > 0 ? sp.images[0].src : 'https://fdjcvpsqossuiljuadkk.supabase.co/storage/v1/object/public/website%20images/Grade%20Grey.jpg',
-        website: `https://${shop}/products/${sp.handle}`,
-        is_product: true
-      };
-
-      // Check if product already exists in your DB to avoid duplicates
-      const { data: existing } = await supabaseAdmin
-        .from('products')
-        .select('id')
-        .eq('product_id', sp.id.toString())
-        .single();
-
-      if (existing) {
-        // Update existing product
-        await supabaseAdmin.from('products').update(productPayload).eq('id', existing.id);
-      } else {
-        // Insert new product
-        await supabaseAdmin.from('products').insert([productPayload]);
-      }
-      
-      syncedCount++;
+    if (shopifyProducts.length === 0) {
+      return res.status(200).json({ success: true, count: 0 });
     }
 
-    return res.status(200).json({ success: true, count: syncedCount });
+    const productPayloads = shopifyProducts.map(sp => ({
+      store_id: shop,
+      product_id: sp.id.toString(),
+      name: sp.title,
+      image_url: sp.images && sp.images.length > 0 ? sp.images[0].src : fallbackImg,
+      website: `https://${shop}/products/${sp.handle}`,
+      is_product: true
+    }));
+
+    const productIds = productPayloads.map(p => p.product_id);
+
+    // 2. Fetch existing products in a single batch query instead of N+1 round trips
+    const { data: existingRows, error: existingErr } = await supabaseAdmin
+      .from('products')
+      .select('id, product_id')
+      .in('product_id', productIds);
+
+    if (existingErr) {
+      throw new Error(`Failed to query existing products: ${existingErr.message}`);
+    }
+
+    const existingIdMap = new Map((existingRows || []).map(row => [String(row.product_id), row.id]));
+    const toInsert = [];
+    const toUpdate = [];
+
+    for (const payload of productPayloads) {
+      const existingDbId = existingIdMap.get(payload.product_id);
+      if (existingDbId) {
+        toUpdate.push({ dbId: existingDbId, payload });
+      } else {
+        toInsert.push(payload);
+      }
+    }
+
+    // 3. Batch insert new products + update existing products concurrently
+    const writeOps = [];
+    if (toInsert.length > 0) {
+      writeOps.push(supabaseAdmin.from('products').insert(toInsert));
+    }
+    for (const item of toUpdate) {
+      writeOps.push(supabaseAdmin.from('products').update(item.payload).eq('id', item.dbId));
+    }
+
+    await Promise.all(writeOps);
+
+    return res.status(200).json({ success: true, count: productPayloads.length });
 
   } catch (err) {
     console.error('Sync error:', err);

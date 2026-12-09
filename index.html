@@ -7,7 +7,9 @@
   
   <link rel="icon" href="https://fdjcvpsqossuiljuadkk.supabase.co/storage/v1/object/public/website%20images/my-logo.png" sizes="any" type="image/png"> 
   
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <link rel="preconnect" href="https://fdjcvpsqossuiljuadkk.supabase.co" crossorigin>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -215,7 +217,7 @@
       align-items: center;
       justify-content: center;
       gap: 8px; 
-      transition: all 0.2s ease;
+      transition: border-color 0.2s ease, background-color 0.2s ease;
       text-transform: capitalize;
     }
 
@@ -292,7 +294,7 @@
       display: flex; 
       align-items: center;
       justify-content: center; 
-      transition: all 0.2s ease;
+      transition: background-color 0.2s ease;
     }
 
     .nav-link:hover { 
@@ -325,12 +327,11 @@
       left: 0; 
       width: 100%; 
       height: 100%;
-      background: rgba(0,0,0,0.4); 
+      background: rgba(0,0,0,0.45); 
       z-index: 3999; 
-      backdrop-filter: blur(2px);
       opacity: 0; 
       visibility: hidden; 
-      transition: all 0.3s ease;
+      transition: opacity 0.25s ease, visibility 0.25s ease;
     }
 
     #mobile-menu-overlay.active { 
@@ -399,7 +400,7 @@
       text-decoration: none; 
       border-radius: 50px; 
       background: #f0f1f1; 
-      transition: all 0.2s; 
+      transition: background-color 0.2s ease;
       cursor: pointer; 
       text-align: center;
     }
@@ -465,8 +466,14 @@
       display: block; 
       z-index: 200;  
       border-radius: 50px; 
-      animation: fadeFromBackground 0.9s ease-in-out 0.2s forwards;
-      opacity: 0;
+      opacity: 1;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .search-container {
+        animation: fadeFromBackground 0.9s ease-in-out 0.2s forwards;
+        opacity: 0;
+      }
     }
 
     .search-bar { 
@@ -495,7 +502,7 @@
       display: flex; 
       align-items: center; 
       justify-content: center; 
-      transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1); 
+      transition: width 0.25s cubic-bezier(0.16, 1, 0.3, 1), height 0.25s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.25s ease, transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.25s ease; 
       pointer-events: none; 
       box-shadow: 0 4px 10px rgba(0,0,0,0.1); 
       z-index: 3; 
@@ -509,7 +516,7 @@
       fill: none; 
       stroke-linecap: round; 
       stroke-linejoin: round; 
-      transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1); 
+      transition: stroke 0.25s ease, transform 0.25s cubic-bezier(0.16, 1, 0.3, 1); 
     }
 
     .search-container.active { 
@@ -560,7 +567,7 @@
       width: 30px;
       height: 30px;
       border-radius: 50%;
-      transition: all 0.2s ease;
+      transition: background-color 0.2s ease, color 0.2s ease;
     }
     .history-expand-btn:hover {
       background: #f0f1f1;
@@ -582,7 +589,7 @@
       line-height: 14px; /* Locks total box height to exactly 28px */
       font-weight: 600;
       cursor: pointer;
-      transition: all 0.2s ease;
+      transition: background-color 0.2s ease, border-color 0.2s ease;
       display: inline-flex;
       align-items: center;
       gap: 6px;
@@ -743,14 +750,31 @@
       background-color: #00c853;
       border-radius: 50%;
       margin-left: 12px;
-      box-shadow: 0 0 8px #00c853;
-      animation: pulse-live 1s infinite;
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    .live-dot::after {
+      content: "";
+      position: absolute;
+      inset: -4px;
+      border-radius: 50%;
+      background: rgba(0, 200, 83, 0.45);
+      pointer-events: none;
+      opacity: 0;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .live-dot::after {
+        animation: pulse-live 1.4s ease-out infinite;
+        will-change: transform, opacity;
+      }
     }
 
     @keyframes pulse-live {
-      0% { box-shadow: 0 0 0 0 rgba(0, 200, 83, 0.7); transform: scale(0.95); }
-      70% { box-shadow: 0 0 0 8px rgba(0, 200, 83, 0); transform: scale(1); }
-      100% { box-shadow: 0 0 0 0 rgba(0, 200, 83, 0); transform: scale(0.95); }
+      0% { transform: scale(0.5); opacity: 0.9; }
+      75% { transform: scale(1.65); opacity: 0; }
+      100% { transform: scale(1.65); opacity: 0; }
     }
 
     /* --- PROFESSIONAL SHINING LOADING SKELETONS --- */
@@ -772,15 +796,19 @@
 
     .skeleton-anim { 
       background: #e2e8f0; 
-      background-image: linear-gradient(90deg, #e2e8f0 0px, #f8fafc 40px, #e2e8f0 80px); 
-      background-size: 600px; 
-      animation: shine-lines 1.6s infinite linear; 
       border-radius: 8px; 
     }
 
+    @media (prefers-reduced-motion: no-preference) {
+      .skeleton-anim {
+        animation: shine-lines 1.4s ease-in-out infinite;
+        will-change: opacity;
+      }
+    }
+
     @keyframes shine-lines { 
-      0% { background-position: -300px; } 
-      100% { background-position: 300px; } 
+      0%, 100% { opacity: 1; } 
+      50% { opacity: 0.55; } 
     }
 
     .skel-avatar { width: 32px; height: 32px; border-radius: 50%; flex-shrink: 0; }
@@ -817,7 +845,18 @@
     }
 
     .scrolling-content.start-scrolling { 
-      animation: scrollBanner 220s linear infinite; 
+      animation: scrollBanner 55s linear infinite; 
+      will-change: transform;
+    }
+
+    .scrolling-reviews-container:hover .scrolling-content.start-scrolling {
+      animation-play-state: paused;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .scrolling-content.start-scrolling {
+        animation: none;
+      }
     }
 
     @keyframes scrollBanner {
@@ -834,7 +873,7 @@
       flex-shrink: 0; 
       text-align: left; 
       cursor: pointer; 
-      transition: all 0.2s; 
+      transition: box-shadow 0.2s ease, transform 0.2s ease; 
     }
 
     .lr-card:hover { 
@@ -905,8 +944,9 @@
       width: 380px; 
       height: 200px; 
       flex-shrink: 0;
-      transition: all 0.1s ease; 
-      display: flex; 
+      transition: transform 0.15s ease, border-color 0.15s ease, background-color 0.15s ease; 
+      display: flex;
+      contain: layout style; 
       flex-direction: column; 
       gap: 12px; 
       cursor: pointer; 
@@ -1109,7 +1149,7 @@
       font-weight: 600; 
       letter-spacing: 0.3px; 
       cursor: pointer; 
-      transition: all 0.1s ease; 
+      transition: background-color 0.15s ease; 
       white-space: nowrap; 
       display: inline-flex; 
       align-items: center; 
@@ -1139,7 +1179,7 @@
       font-weight: 600; 
       letter-spacing: 0.3px; 
       cursor: pointer; 
-      transition: all 0.3s ease; 
+      transition: border-color 0.2s ease, background-color 0.2s ease; 
       white-space: nowrap; 
       display: inline-flex; 
       align-items: center; 
@@ -1251,14 +1291,12 @@
       bottom: 0;
       width: 100%; 
       height: 100%; 
-      background: rgba(0, 0, 0, 0.4); 
-      backdrop-filter: blur(8px); 
-      -webkit-backdrop-filter: blur(8px); 
+      background: rgba(0, 0, 0, 0.5); 
       z-index: 2150; 
       opacity: 0; 
       visibility: hidden; 
       pointer-events: none; 
-      transition: all 0.4s ease; 
+      transition: opacity 0.25s ease, visibility 0.25s ease; 
     }
 
     #search-overlay.active { 
@@ -1566,21 +1604,34 @@
     (function() {
       const DESKTOP_BASE_WIDTH = 1518; // 24px + 315px + 10px + 820px + 10px + 315px + 24px
       const mobileQuery = window.matchMedia('(max-width: 768px)');
+      let lastScaleKey = '';
+      let scaleRafId = null;
 
       function syncPageScale() {
+        scaleRafId = null;
         if (!document.body) return;
         if (mobileQuery.matches) {
+          if (lastScaleKey === 'mobile') return;
+          lastScaleKey = 'mobile';
           document.body.style.width = '100%';
           document.body.style.zoom = '1';
         } else {
           const clientWidth = document.documentElement.clientWidth || window.innerWidth;
+          const nextKey = 'desktop:' + clientWidth;
+          if (lastScaleKey === nextKey) return;
+          lastScaleKey = nextKey;
           document.body.style.width = DESKTOP_BASE_WIDTH + 'px';
           document.body.style.zoom = clientWidth / DESKTOP_BASE_WIDTH;
         }
       }
 
+      function scheduleSyncPageScale() {
+        if (scaleRafId !== null) return;
+        scaleRafId = window.requestAnimationFrame(syncPageScale);
+      }
+
       syncPageScale();
-      window.addEventListener('resize', syncPageScale);
+      window.addEventListener('resize', scheduleSyncPageScale, { passive: true });
       window.addEventListener('DOMContentLoaded', syncPageScale);
       window.addEventListener('load', syncPageScale);
     })();
@@ -2017,10 +2068,6 @@
                   <stop offset="0%" stop-color="#00c853" stop-opacity="0.25"/>
                   <stop offset="100%" stop-color="#00c853" stop-opacity="0.0"/>
                 </linearGradient>
-                <filter id="peak-glow" x="-50%" y="-50%" width="200%" height="200%">
-                  <feGaussianBlur stdDeviation="4" result="blur" />
-                  <feComposite in="SourceGraphic" in2="blur" operator="over" />
-                </filter>
               </defs>
 
               <rect x="50" y="30" width="560" height="320" rx="16" fill="#f8f9fa" stroke="#e2e8f0" stroke-width="2"/>
@@ -2065,7 +2112,7 @@
               <line x1="480" y1="110" x2="480" y2="290" stroke="#00c853" stroke-width="1.5" stroke-dasharray="4 4" opacity="0.6"/>
 
               <circle cx="480" cy="110" r="14" fill="#00c853" fill-opacity="0.15" />
-              <circle cx="480" cy="110" r="6" fill="#ffffff" stroke="#00c853" stroke-width="3" filter="url(#peak-glow)"/>
+              <circle cx="480" cy="110" r="6" fill="#ffffff" stroke="#00c853" stroke-width="3"/>
 
               <g transform="translate(415, 135)">
                 <path d="M 60 0 L 65 -8 L 70 0 Z" fill="#0f172a"/>
@@ -2218,41 +2265,14 @@
         if (overlay) overlay.classList.remove('active');
       }
       // 2. EXISTING PROGRESS BAR LOGIC
-      const bar = document.getElementById('pro-progress-bar');
-      if (!bar) { window.location.href = url; return; }
-
       clearInterval(progressInterval);
-      
-      // 1. Reset and Show immediately
-      bar.style.transition = 'none';
-      bar.style.opacity = '1';
-      bar.style.width = '0%';
-      void bar.offsetWidth; // Force DOM repaint
-
-      // 2. Initial Fast Jump
-      bar.style.transition = 'width 0.2s ease-out';
-      let currentWidth = Math.random() * 15 + 15; // 15% to 30%
-      bar.style.width = currentWidth + '%';
-
-      // 3. Trickle (simulate network loading)
-      progressInterval = setInterval(() => {
-        currentWidth += Math.random() * 5 + 2; // Add 2% to 7%
-        if (currentWidth > 85) currentWidth = 85; 
-        bar.style.transition = 'width 0.2s ease';
-        bar.style.width = currentWidth + '%';
-      }, 200);
-
-      // 4. Snap to 100% and redirect
-      setTimeout(() => {
-        clearInterval(progressInterval);
+      const bar = document.getElementById('pro-progress-bar');
+      if (bar) {
         bar.style.transition = 'width 0.15s ease-out';
+        bar.style.opacity = '1';
         bar.style.width = '100%';
-        
-        // Wait for the 100% animation to finish before destroying the page
-        setTimeout(() => {
-          window.location.href = url;
-        }, 150);
-      }, 300); // Fake delay to allow trickle to be seen
+      }
+      window.location.href = url;
     };
 
     // Clean up state INVISIBLY after the user is looking at the new page
@@ -2296,19 +2316,25 @@
     const SUPABASE_URL = 'https://fdjcvpsqossuiljuadkk.supabase.co';
     const SUPABASE_KEY = 'sb_publishable_bLQjs0QMG8COtCALOJz7hw_M9NWKRyl';
     
-    let db;
-    try {
-      db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-    } catch (e) {
-      console.error("Supabase failed to init:", e);
+    let db = null;
+    function getDb() {
+      if (!db && window.supabase) {
+        try {
+          db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+        } catch (e) {
+          console.error("Supabase failed to init:", e);
+        }
+      }
+      return db;
     }
 
     let currentUser = null;
 
     async function checkUser() {
-      if (!db) return;
+      const client = getDb();
+      if (!client) return;
       try {
-        const { data } = await db.auth.getSession();
+        const { data } = await client.auth.getSession();
         if (data.session) {
           currentUser = data.session.user;
           const userRole = currentUser.user_metadata?.role || 'customer';
@@ -2324,13 +2350,14 @@
 
     // --- FETCH DATA FOR LATEST REVIEWS SCROLLER ---
     async function loadLatestReviews() {
-      if (!db) return;
+      const client = getDb();
+      if (!client) return;
       const content1 = document.getElementById('scroll-content-1');
       const content2 = document.getElementById('scroll-content-2');
       if (!content1 || !content2) return;
 
       // Fetch the 10 most recent approved reviews overall
-      let { data: reviews, error } = await db
+      let { data: reviews, error } = await client
         .from('reviews')
         .select('*')
         .or('status.eq.approved,status.is.null')
@@ -2339,7 +2366,7 @@
 
       // Graceful fallback if status column has not been added to Supabase yet
       if (error && error.message && error.message.includes('status')) {
-        const fallback = await db
+        const fallback = await client
           .from('reviews')
           .select('*')
           .order('created_at', { ascending: false })
@@ -2353,20 +2380,12 @@
         return;
       }
 
-      // 🟢 FIXED: Gather the unique product IDs, not store IDs
-      const productIds = [...new Set(reviews.map(r => r.product_id))];
-      const { data: productsFound } = await db.from('products').select('product_id, name').in('product_id', productIds);
-      
-      const companyMap = {};
-      if (productsFound) productsFound.forEach(c => companyMap[c.product_id] = c.name);
+      const starSvg = `<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21 12 17.27z"/></svg>`;
 
       let html = '';
       reviews.forEach(r => {
         const reviewerName = r.reviewer_name || 'Verified User';
         const initials = reviewerName.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase();
-        
-        // 🟢 FIXED: Get the company name using the product_id
-        const coName = companyMap[r.product_id] || 'Unknown Company';
         const date = new Date(r.created_at).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
 
         // Exact photo parsing logic from productreviews.html
@@ -2392,35 +2411,36 @@
         photoUrls = photoUrls.filter(u => u && typeof u === 'string' && u.startsWith('http'));
 
         // Star Rating Pill
-        const starSvg = `<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21 12 17.27z"/></svg>`;
         let starsHtml = '';
         for(let i=1; i<=5; i++) {
           starsHtml += `<span class="star ${i <= r.rating ? 'filled' : ''}">${starSvg}</span>`;
         }
-        let ratingPill = `<div class="rating-pill rating-${r.rating}">${starsHtml}</div>`;
+        const ratingPill = `<div class="rating-pill rating-${r.rating}">${starsHtml}</div>`;
 
         // --- ROTATING PHOTO LOGIC (Matches Profile Page) ---
         let photoHtml = '';
         if (photoUrls.length > 0) {
+          const p0 = escapeHTML(photoUrls[0]);
+          const p1 = photoUrls[1] ? escapeHTML(photoUrls[1]) : '';
+          const p2 = photoUrls[2] ? escapeHTML(photoUrls[2]) : '';
           let imagesHtml = '';
           if (photoUrls.length === 1) {
-            imagesHtml = `<img src="${photoUrls[0]}" style="width: 100%; aspect-ratio: 1 / 1; border-radius: 8px; object-fit: cover; border: 1px solid #e2e8f0; flex-shrink: 0;">`;
+            imagesHtml = `<img src="${p0}" loading="lazy" decoding="async" style="width: 100%; aspect-ratio: 1 / 1; border-radius: 8px; object-fit: cover; border: 1px solid #e2e8f0; flex-shrink: 0;">`;
           } else if (photoUrls.length === 2) {
             imagesHtml = `
               <div style="position: relative; width: 100%; aspect-ratio: 1 / 1;">
-                <img src="${photoUrls[0]}" style="position: absolute; top: 0; left: 0; width: 85%; aspect-ratio: 1 / 1; border-radius: 8px; object-fit: cover; border: 1px solid #e2e8f0; transform: rotate(-6deg); z-index: 1;">
-                <img src="${photoUrls[1]}" style="position: absolute; bottom: 0; right: 0; width: 85%; aspect-ratio: 1 / 1; border-radius: 8px; object-fit: cover; border: 1px solid #e2e8f0; transform: rotate(6deg); z-index: 2; box-shadow: -2px 2px 6px rgba(0,0,0,0.1);">
+                <img src="${p0}" loading="lazy" decoding="async" style="position: absolute; top: 0; left: 0; width: 85%; aspect-ratio: 1 / 1; border-radius: 8px; object-fit: cover; border: 1px solid #e2e8f0; transform: rotate(-6deg); z-index: 1;">
+                <img src="${p1}" loading="lazy" decoding="async" style="position: absolute; bottom: 0; right: 0; width: 85%; aspect-ratio: 1 / 1; border-radius: 8px; object-fit: cover; border: 1px solid #e2e8f0; transform: rotate(6deg); z-index: 2; box-shadow: -2px 2px 6px rgba(0,0,0,0.1);">
               </div>`;
           } else {
             imagesHtml = `
               <div style="position: relative; width: 100%; aspect-ratio: 1 / 1;">
-                <img src="${photoUrls[0]}" style="position: absolute; top: 0; left: 0; width: 75%; aspect-ratio: 1 / 1; border-radius: 8px; object-fit: cover; border: 1px solid #e2e8f0; transform: rotate(-12deg); z-index: 1;">
-                <img src="${photoUrls[1]}" style="position: absolute; top: 12.5%; left: 12.5%; width: 75%; aspect-ratio: 1 / 1; border-radius: 8px; object-fit: cover; border: 1px solid #e2e8f0; transform: rotate(0deg); z-index: 2; box-shadow: 0 2px 6px rgba(0,0,0,0.1);">
-                <img src="${photoUrls[2]}" style="position: absolute; bottom: 0; right: 0; width: 75%; aspect-ratio: 1 / 1; border-radius: 8px; object-fit: cover; border: 1px solid #e2e8f0; transform: rotate(12deg); z-index: 3; box-shadow: -2px 2px 6px rgba(0,0,0,0.1);">
+                <img src="${p0}" loading="lazy" decoding="async" style="position: absolute; top: 0; left: 0; width: 75%; aspect-ratio: 1 / 1; border-radius: 8px; object-fit: cover; border: 1px solid #e2e8f0; transform: rotate(-12deg); z-index: 1;">
+                <img src="${p1}" loading="lazy" decoding="async" style="position: absolute; top: 12.5%; left: 12.5%; width: 75%; aspect-ratio: 1 / 1; border-radius: 8px; object-fit: cover; border: 1px solid #e2e8f0; transform: rotate(0deg); z-index: 2; box-shadow: 0 2px 6px rgba(0,0,0,0.1);">
+                <img src="${p2}" loading="lazy" decoding="async" style="position: absolute; bottom: 0; right: 0; width: 75%; aspect-ratio: 1 / 1; border-radius: 8px; object-fit: cover; border: 1px solid #e2e8f0; transform: rotate(12deg); z-index: 3; box-shadow: -2px 2px 6px rgba(0,0,0,0.1);">
               </div>`;
           }
 
-          // Adjusted margin-top to perfectly center with your 220px height
           photoHtml = `
             <div style="display: flex; flex-direction: column; width: 30%; flex-shrink: 0; margin-top: 46px;">
               ${imagesHtml}
@@ -2430,14 +2450,11 @@
         // AVATAR LOGIC FOR REVIEWS
         const avatarUrl = r.avatar_url;
         const authorAvatarHtml = avatarUrl 
-          ? `<img src="${escapeHTML(avatarUrl)}" style="width: 100%; height: 100%; object-fit: cover; border-radius: 50%;">` 
-          : initials;
+          ? `<img src="${escapeHTML(avatarUrl)}" loading="lazy" decoding="async" style="width: 100%; height: 100%; object-fit: cover; border-radius: 50%;">` 
+          : escapeHTML(initials);
 
-        // =========================================================================
-        // UPDATED: Company Replied tag logic injected EXACTLY like productreviews.html
-        // =========================================================================
         html += `
-          <div class="review-item-main" onclick="navigateTo('productreviews.html?id=${r.product_id}')">
+          <div class="review-item-main" onclick="navigateTo('productreviews.html?id=${encodeURIComponent(r.product_id)}')">
            ${r.merchant_reply ? `<span style="position: absolute; bottom: 0; left: 50%; transform: translateX(-50%); height: 18px; padding: 0 20px; background-color: #16a34a; color: #ffffff; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; border-radius: 8px 8px 0 0; z-index: 10; display: flex; justify-content: center; align-items: center; gap: 5px;"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 10 20 15 15 20"></polyline><path d="M4 4v7a4 4 0 0 0 4 4h12"></path></svg>Company Replied</span>` : ''}
             <div style="display: flex; width: 100%; height: 100%; gap: 15px;">
               <div style="display: flex; flex-direction: column; flex: 1; min-width: 0; height: 100%;">
@@ -2463,12 +2480,14 @@
         `;
       });
 
-      // Duplicate HTML internally to make sure it seamlessly scrolls
-      let finalHtml = html;
-      while (finalHtml.length < html.length * 4) { 
-        finalHtml += html;
-      }
+      // Keep marquee filled seamlessly across viewport with far fewer duplicated DOM nodes
+      const repeatsPerTrack = Math.max(1, Math.ceil(6 / reviews.length));
+      const finalHtml = html.repeat(repeatsPerTrack);
+      const totalCardsInTrack = reviews.length * repeatsPerTrack;
+      const durationSec = Math.max(40, Math.round(totalCardsInTrack * 5.5));
 
+      content1.style.animationDuration = durationSec + 's';
+      content2.style.animationDuration = durationSec + 's';
       content1.innerHTML = finalHtml;
       content2.innerHTML = finalHtml;
 
@@ -2699,13 +2718,15 @@
         }
         
         searchTimeout = setTimeout(async () => {
+          const client = getDb();
+          if (!client) return;
           // LIVE SUPABASE QUERY FOR BOTH PRODUCTS AND STORES!
           const [productsRes, storesRes] = await Promise.all([
-            db.from('products')
+            client.from('products')
               .select('product_id, name, parent_company, is_product, category, rating')
               .or(`name.ilike.%${term}%,parent_company.ilike.%${term}%`)
               .limit(8),
-            db.from('stores')
+            client.from('stores')
               .select('store_id, display_name, domain_name')
               .or(`display_name.ilike.%${term}%,domain_name.ilike.%${term}%`)
               .limit(8)
@@ -2802,11 +2823,18 @@
     }
 
     // --- INITIALIZATION ---
-    checkUser();
-    
-    // Load reviews only if specific scroller exists (index.html)
-    if(document.getElementById('scroll-content-1')) {
-      loadLatestReviews();
+    function bootstrapIndexData() {
+      if (!getDb()) return;
+      checkUser();
+      if (document.getElementById('scroll-content-1')) {
+        loadLatestReviews();
+      }
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', bootstrapIndexData);
+    } else {
+      bootstrapIndexData();
     }
     
     // --- HERO TYPEWRITER SCRIPT ---

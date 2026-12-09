@@ -1,5 +1,7 @@
 <!-- Load Supabase Library securely -->
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<link rel="preconnect" href="https://fdjcvpsqossuiljuadkk.supabase.co" crossorigin>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<script id="faithox-supabase-sdk" src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
 <div class="faithox-widget-root" id="faithox-widget-{{ block.id }}">
@@ -75,7 +77,7 @@
           </div>
           <div class="faithox-moderated-logo">
             <span class="faithox-mod-label">Moderated by</span>
-            <img src="https://fdjcvpsqossuiljuadkk.supabase.co/storage/v1/object/public/website%20images/my-logo.png" alt="Faithox Logo">
+            <img src="https://fdjcvpsqossuiljuadkk.supabase.co/storage/v1/object/public/website%20images/my-logo.png" alt="Faithox Logo" loading="lazy" decoding="async">
             <a href="https://www.faithoxreviews.com" target="_blank" rel="noopener noreferrer" class="faithox-logo-text">Faithox Reviews</a>
           </div>
         </div>
@@ -410,23 +412,27 @@
   font-size: 12px;
   font-weight: 700;
   border: 2px solid #e2e8f0;
-  transition: all 0.3s ease;
+  transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
   white-space: nowrap;
 }
 
 /* 5. Skeleton Loader Styles */
 #faithox-widget-{{ block.id }} .skeleton-anim {
   background: #e2e8f0;
-  background-image: linear-gradient(90deg, #e2e8f0 0px, #f8fafc 40px, #e2e8f0 80px);
-  background-size: 600px;
-  animation: shine-lines 1.6s infinite linear;
   border-radius: 8px;
   pointer-events: none;
 }
 
-@keyframes shine-lines {
-  0% { background-position: -300px; }
-  100% { background-position: 300px; }
+@media (prefers-reduced-motion: no-preference) {
+  #faithox-widget-{{ block.id }} .skeleton-anim {
+    animation: faithox-skel-pulse-{{ block.id }} 1.4s ease-in-out infinite;
+    will-change: opacity;
+  }
+}
+
+@keyframes faithox-skel-pulse-{{ block.id }} {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.55; }
 }
 
 #faithox-widget-{{ block.id }} .sk-title {
@@ -564,7 +570,7 @@
   width: 380px;
   height: 200px;
   flex-shrink: 0;
-  transition: all 0.1s ease;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -574,7 +580,8 @@
   overflow: hidden;
   border: 2px solid transparent;
   scroll-snap-align: start;
-  margin-right: 10px; 
+  margin-right: 10px;
+  contain: layout style;
 }
 
 #faithox-widget-{{ block.id }} .review-item-main:last-child {
@@ -680,7 +687,7 @@
   justify-content: center;
   cursor: pointer;
   color: #2a2a2a;
-  transition: all 0.2s ease;
+  transition: background-color 0.2s ease, opacity 0.2s ease;
 }
 
 #faithox-widget-{{ block.id }} .scroll-btn:hover:not(:disabled) {
@@ -803,12 +810,20 @@
 
 <script>
 (function() {
+  let hasInitialized = false;
   function initFaithoxWidget() {
-    // 1. Safety Net: If Shopify hasn't loaded Supabase yet, retry in 100ms
+    if (hasInitialized) return;
+    // 1. Wait for deferred Supabase SDK cleanly
     if (!window.supabase) {
+      const sdkScript = document.getElementById('faithox-supabase-sdk') || document.querySelector('script[src*="@supabase/supabase-js"]');
+      if (sdkScript && !sdkScript.dataset.faithoxBound) {
+        sdkScript.dataset.faithoxBound = '1';
+        sdkScript.addEventListener('load', initFaithoxWidget, { once: true });
+      }
       setTimeout(initFaithoxWidget, 100);
       return;
     }
+    hasInitialized = true;
 
     const productId = "{{ product.id }}";
     const blockId = "{{ block.id }}";
@@ -896,7 +911,13 @@
 
     /* --- UNIFIED INFO BOX LOGIC --- */
     async function loadProductInfo() {
-      const { data: prodData, error: prodErr } = await db.from('products').select('*').eq('product_id', productId);
+      const [prodRes, analyticsRes] = await Promise.all([
+        db.from('products').select('*').eq('product_id', productId),
+        db.from('product_analytics').select('*').eq('product_id', productId).single()
+      ]);
+
+      const { data: prodData, error: prodErr } = prodRes;
+      const prodAnalytics = analyticsRes ? analyticsRes.data : null;
       const trustBadge = document.getElementById(`trust-score-badge-${blockId}`);
       const velocityBadge = document.getElementById(`velocity-badge-${blockId}`);
       const titleEl = document.getElementById(`dynamic-company-name-${blockId}`);
@@ -907,7 +928,6 @@
         const co = prodData[0];
         if (titleEl && co.name) titleEl.innerText = co.name;
 
-        const { data: prodAnalytics } = await db.from('product_analytics').select('*').eq('product_id', productId).single();
         if (prodAnalytics) {
           if (trustBadge) trustBadge.style.display = 'inline-flex';
           const trustText = document.getElementById(`trust-score-text-${blockId}`);
@@ -961,22 +981,24 @@
     function renderExactStars(rating, containerId, size = 18, fillColor = "#10B981") {
       const container = document.getElementById(containerId);
       if (!container) return;
-      container.innerHTML = '';
-      let useEmpty = "#e2e8f0";
+      const useEmpty = "#e2e8f0";
+      const parts = [];
       for (let i = 1; i <= 5; i++) {
-        let fillPercent = rating >= i ? 100 : (rating > i - 1 ? (rating - (i - 1)) * 100 : 0);
-        const starId = `grad-${containerId}-${i}-${Math.random().toString(36).substr(2, 5)}`;
-        container.innerHTML += `
-          <svg width="${size}" height="${size}" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-            <defs>
-              <linearGradient id="${starId}" x1="0%" y1="0%" x2="100%" y2="0%">
-                <stop offset="${fillPercent}%" stop-color="${fillColor}" />
-                <stop offset="${fillPercent}%" stop-color="${useEmpty}" />
-              </linearGradient>
-            </defs>
-            <path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21 12 17.27z" fill="url(#${starId})"/>
-          </svg>`;
+        const fillPercent = rating >= i ? 100 : (rating > i - 1 ? (rating - (i - 1)) * 100 : 0);
+        const starId = `grad-${containerId}-${i}-${Math.random().toString(36).slice(2, 7)}`;
+        parts.push(
+          `<svg width="${size}" height="${size}" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">` +
+            `<defs>` +
+              `<linearGradient id="${starId}" x1="0%" y1="0%" x2="100%" y2="0%">` +
+                `<stop offset="${fillPercent}%" stop-color="${fillColor}" />` +
+                `<stop offset="${fillPercent}%" stop-color="${useEmpty}" />` +
+              `</linearGradient>` +
+            `</defs>` +
+            `<path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21 12 17.27z" fill="url(#${starId})"/>` +
+          `</svg>`
+        );
       }
+      container.innerHTML = parts.join('');
     }
 
     function buildRatingBars(reviews) {
@@ -986,18 +1008,20 @@
       const barsEl = document.getElementById(`rating-bars-${blockId}`);
       if (!barsEl) return;
       barsEl.innerHTML = '';
+      const frag = document.createDocumentFragment();
       [5, 4, 3, 2, 1].forEach(star => {
         const pct = reviews.length ? Math.round((counts[star] / total) * 100) : 0;
         const row = document.createElement('div');
         row.className = 'rating-bar-row';
         row.innerHTML = `<span class="rating-bar-label">${star}</span><div class="rating-bar-track"><div class="rating-bar-fill" style="width:0%" data-target="${pct}%"></div></div><span class="rating-bar-pct">${pct}%</span>`;
-        barsEl.appendChild(row);
+        frag.appendChild(row);
       });
-      setTimeout(() => {
+      barsEl.appendChild(frag);
+      requestAnimationFrame(() => requestAnimationFrame(() => {
         barsEl.querySelectorAll('.rating-bar-fill').forEach(el => {
           el.style.width = el.dataset.target;
         });
-      }, 100);
+      }));
     }
 
     async function loadWidgetReviews() {
@@ -1035,6 +1059,8 @@
       buildRatingBars(reviews);
 
       list.innerHTML = '';
+      const frag = document.createDocumentFragment();
+      const starSvg = `<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21 12 17.27z"/></svg>`;
 
       reviews.forEach(r => {
         const reviewerName = r.reviewer_name || 'Verified User';
@@ -1042,18 +1068,17 @@
         const date = new Date(r.created_at).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
 
         const authorAvatarHtml = r.avatar_url 
-          ? `<img src="${escapeHTML(r.avatar_url)}" alt="${escapeHTML(reviewerName)}" style="width: 100%; height: 100%; object-fit: cover; border-radius: 50%;">`
-          : initials;
+          ? `<img src="${escapeHTML(r.avatar_url)}" alt="${escapeHTML(reviewerName)}" loading="lazy" decoding="async" style="width: 100%; height: 100%; object-fit: cover; border-radius: 50%;">`
+          : escapeHTML(initials);
 
-        let ratingVal = r.rating || 5;
+        const ratingVal = r.rating || 5;
 
         // 100% Matching HTML Rating Pill setup from productreviews.html
-        const starSvg = `<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21 12 17.27z"/></svg>`;
         let starsHtml = ''; 
         for(let i=1; i<=5; i++) {
           starsHtml += `<span class="star ${i <= ratingVal ? 'filled' : ''}">${starSvg}</span>`;
         }
-        let ratingPill = `<div class="rating-pill rating-${ratingVal}">${starsHtml}</div>`;
+        const ratingPill = `<div class="rating-pill rating-${ratingVal}">${starsHtml}</div>`;
 
         let photoUrls = [];
         try {
@@ -1081,21 +1106,24 @@
 
         let photoHtml = '';
         if (photoUrls.length > 0) {
+          const p0 = escapeHTML(photoUrls[0]);
+          const p1 = photoUrls[1] ? escapeHTML(photoUrls[1]) : '';
+          const p2 = photoUrls[2] ? escapeHTML(photoUrls[2]) : '';
           let imagesHtml = '';
           if (photoUrls.length === 1) {
-            imagesHtml = `<img src="${photoUrls[0]}" alt="Review photo" style="width: 100%; aspect-ratio: 1 / 1; border-radius: 8px; object-fit: cover; border: 1px solid #e2e8f0; flex-shrink: 0;">`;
+            imagesHtml = `<img src="${p0}" alt="Review photo" loading="lazy" decoding="async" style="width: 100%; aspect-ratio: 1 / 1; border-radius: 8px; object-fit: cover; border: 1px solid #e2e8f0; flex-shrink: 0;">`;
           } else if (photoUrls.length === 2) {
             imagesHtml = `
               <div style="position: relative; width: 100%; aspect-ratio: 1 / 1;">
-                <img src="${photoUrls[0]}" alt="Review photo 1" style="position: absolute; top: 0; left: 0; width: 85%; aspect-ratio: 1 / 1; border-radius: 8px; object-fit: cover; border: 1px solid #e2e8f0; transform: rotate(-6deg); z-index: 1;">
-                <img src="${photoUrls[1]}" alt="Review photo 2" style="position: absolute; bottom: 0; right: 0; width: 85%; aspect-ratio: 1 / 1; border-radius: 8px; object-fit: cover; border: 1px solid #e2e8f0; transform: rotate(6deg); z-index: 2; box-shadow: -2px 2px 6px rgba(0,0,0,0.1);">
+                <img src="${p0}" alt="Review photo 1" loading="lazy" decoding="async" style="position: absolute; top: 0; left: 0; width: 85%; aspect-ratio: 1 / 1; border-radius: 8px; object-fit: cover; border: 1px solid #e2e8f0; transform: rotate(-6deg); z-index: 1;">
+                <img src="${p1}" alt="Review photo 2" loading="lazy" decoding="async" style="position: absolute; bottom: 0; right: 0; width: 85%; aspect-ratio: 1 / 1; border-radius: 8px; object-fit: cover; border: 1px solid #e2e8f0; transform: rotate(6deg); z-index: 2; box-shadow: -2px 2px 6px rgba(0,0,0,0.1);">
               </div>`;
           } else {
             imagesHtml = `
               <div style="position: relative; width: 100%; aspect-ratio: 1 / 1;">
-                <img src="${photoUrls[0]}" alt="Review photo 1" style="position: absolute; top: 0; left: 0; width: 75%; aspect-ratio: 1 / 1; border-radius: 8px; object-fit: cover; border: 1px solid #e2e8f0; transform: rotate(-12deg); z-index: 1;">
-                <img src="${photoUrls[1]}" alt="Review photo 2" style="position: absolute; top: 12.5%; left: 12.5%; width: 75%; aspect-ratio: 1 / 1; border-radius: 8px; object-fit: cover; border: 1px solid #e2e8f0; transform: rotate(0deg); z-index: 2; box-shadow: 0 2px 6px rgba(0,0,0,0.1);">
-                <img src="${photoUrls[2]}" alt="Review photo 3" style="position: absolute; bottom: 0; right: 0; width: 75%; aspect-ratio: 1 / 1; border-radius: 8px; object-fit: cover; border: 1px solid #e2e8f0; transform: rotate(12deg); z-index: 3; box-shadow: -2px 2px 6px rgba(0,0,0,0.1);">
+                <img src="${p0}" alt="Review photo 1" loading="lazy" decoding="async" style="position: absolute; top: 0; left: 0; width: 75%; aspect-ratio: 1 / 1; border-radius: 8px; object-fit: cover; border: 1px solid #e2e8f0; transform: rotate(-12deg); z-index: 1;">
+                <img src="${p1}" alt="Review photo 2" loading="lazy" decoding="async" style="position: absolute; top: 12.5%; left: 12.5%; width: 75%; aspect-ratio: 1 / 1; border-radius: 8px; object-fit: cover; border: 1px solid #e2e8f0; transform: rotate(0deg); z-index: 2; box-shadow: 0 2px 6px rgba(0,0,0,0.1);">
+                <img src="${p2}" alt="Review photo 3" loading="lazy" decoding="async" style="position: absolute; bottom: 0; right: 0; width: 75%; aspect-ratio: 1 / 1; border-radius: 8px; object-fit: cover; border: 1px solid #e2e8f0; transform: rotate(12deg); z-index: 3; box-shadow: -2px 2px 6px rgba(0,0,0,0.1);">
               </div>`;
           }
           photoHtml = `
@@ -1106,7 +1134,7 @@
 
         const div = document.createElement('div');
         div.className = 'review-item-main';
-        div.onclick = () => window.open(`https://www.faithoxreviews.com/productreviews?id=${productId}`, '_blank');
+        div.onclick = () => window.open(`https://www.faithoxreviews.com/productreviews?id=${encodeURIComponent(productId)}`, '_blank');
 
         // 100% Identical card structure mapping productreviews.html
         div.innerHTML = `
@@ -1133,24 +1161,26 @@
           </div>
         `;
         
-        list.appendChild(div);
+        frag.appendChild(div);
       });
+
+      list.appendChild(frag);
 
       const seeMoreBtn = document.getElementById(`see-more-link-${blockId}`);
       if (seeMoreBtn) {
-        seeMoreBtn.href = `https://www.faithoxreviews.com/productreviews?id=${productId}`;
+        seeMoreBtn.href = `https://www.faithoxreviews.com/productreviews?id=${encodeURIComponent(productId)}`;
         seeMoreBtn.style.display = 'flex';
       }
 
       if (reviews.length > 1) {
         const controls = document.getElementById(`carousel-controls-${blockId}`);
         if (controls) controls.style.display = 'flex';
-        setTimeout(updateWidgetCarouselUI, 100);
+        requestAnimationFrame(updateWidgetCarouselUI);
       }
     }
 
     loadProductInfo();
-    setTimeout(loadWidgetReviews, 150);
+    loadWidgetReviews();
   }
 
   // 2. Smart Trigger for Storefront + Shopify Theme Editor
