@@ -33,8 +33,8 @@ export function buildReviewRequestEmailPayload({
   const safeStoreHtml = escapeHTML(safeStoreName);
 
   return {
-    from: 'Faithox Reviews <no-reply@faithoxreviews.com>',
-    reply_to: 'dev@faithoxreviews.com',
+    from: 'Faithox Reviews <reviews@faithoxreviews.com>',
+    reply_to: 'reviews@faithoxreviews.com',
     to,
     subject: safeSubject,
     text: `Hi ${safeCustomerName},\n\nThank you for your recent purchase of ${safeProductName}!\n\nAs a verified customer, we would love to hear your feedback. Your review helps other shoppers make informed decisions.\n\nWrite a Review:\n${reviewUrl}\n\n---\nSent via Faithox Reviews on behalf of ${safeStoreName}.\nYou received this transactional email regarding your recent verified order.`,
