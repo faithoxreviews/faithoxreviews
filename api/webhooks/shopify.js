@@ -1,6 +1,7 @@
 import crypto from 'crypto';
 import { createClient } from '@supabase/supabase-js';
 import { Resend } from 'resend';
+import { buildReviewRequestEmailPayload } from '../_lib/review-email.js';
 
 // Initialize Services
 const resend = new Resend(process.env.RESEND_API_KEY);
@@ -9,15 +10,7 @@ const supabaseAdmin = createClient(
     process.env.SUPABASE_SERVICE_ROLE_KEY
 );
 
-// Helpers for clean transactional email rendering
-function escapeHTML(str) {
-    if (str === null || str === undefined) return '';
-    return String(str).replace(/[&<>'"]/g, tag => ({
-        '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;'
-    }[tag]));
-}
-
-function getFriendlyStoreName(store, payload, shopDomain) {
+function getStoreFooterName(store, payload, shopDomain) {
     if (store?.display_name && store.display_name.trim()) {
         return store.display_name.trim();
     }
@@ -32,14 +25,7 @@ function getFriendlyStoreName(store, payload, shopDomain) {
             }
         } catch (_) {}
     }
-    const raw = (shopDomain || store?.domain_name || '')
-        .replace(/\.myshopify\.com$/i, '')
-        .replace(/[-_]+/g, ' ')
-        .trim();
-    if (raw) {
-        return raw.replace(/\b\w/g, ch => ch.toUpperCase());
-    }
-    return 'our store';
+    return (shopDomain || store?.domain_name || 'our store').trim();
 }
 
 // CRITICAL FOR VERCEL: Disables default body parsing so Shopify signature works
@@ -220,35 +206,18 @@ export default async function handler(req, res) {
 
                                 const customerName = (payload.customer?.first_name || payload.billing_address?.first_name || 'there').trim();
                                 const productName = (product.name || 'your recent purchase').trim();
-                                const storeDisplayName = getFriendlyStoreName(storeRecord, payload, shopDomain);
-                                const safeFromName = storeDisplayName.replace(/[\r\n<>"]/g, '').trim() || 'Faithox Reviews';
-                                const safeSubject = `How was your ${productName}?`.replace(/[\r\n]+/g, ' ');
-                                const reviewUrl = `https://www.faithoxreviews.com/postareviewguest.html?token=${reviewToken}`;
+                                const storeDisplayName = getStoreFooterName(storeRecord, payload, shopDomain);
 
-                                const safeCustomerHtml = escapeHTML(customerName);
-                                const safeProductHtml = escapeHTML(productName);
-                                const safeStoreHtml = escapeHTML(storeDisplayName);
-
-                                // 8. Send plain, Primary-inbox transactional review email via Resend
-                                const { data: emailData, error: emailError } = await resend.emails.send({
-                                    from: `${safeFromName} <reviews@faithoxreviews.com>`,
-                                    reply_to: 'reviews@faithoxreviews.com',
-                                    to: customerEmail,
-                                    subject: safeSubject,
-                                    text: `Hi ${customerName},\n\nThank you for ordering ${productName} from ${storeDisplayName}.\n\nWhen you get a moment, could you share your honest feedback? Your review helps other shoppers know what to expect:\n\n${reviewUrl}\n\nThanks,\n${storeDisplayName}`,
-                                    html: `
-                                        <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; font-size: 15px; line-height: 1.6; color: #1f2937;">
-                                            <p style="margin: 0 0 14px 0;">Hi ${safeCustomerHtml},</p>
-                                            <p style="margin: 0 0 14px 0;">Thank you for ordering ${safeProductHtml} from ${safeStoreHtml}.</p>
-                                            <p style="margin: 0 0 14px 0;">When you get a moment, could you share your honest feedback? Your review helps other shoppers know what to expect:</p>
-                                            <p style="margin: 0 0 16px 0;"><a href="${reviewUrl}" style="color: #2563eb; text-decoration: underline;">Share your review</a></p>
-                                            <p style="margin: 0;">Thanks,<br>${safeStoreHtml}</p>
-                                        </div>
-                                    `,
-                                    headers: {
-                                        'X-Entity-Ref-ID': reviewToken,
-                                    }
-                                });
+                                // 8. Send Transactional Review Email via Resend
+                                const { data: emailData, error: emailError } = await resend.emails.send(
+                                    buildReviewRequestEmailPayload({
+                                        to: customerEmail,
+                                        customerName,
+                                        productName,
+                                        storeName: storeDisplayName,
+                                        reviewToken,
+                                    })
+                                );
 
                                 if (emailError) {
                                     console.error('❌ Resend rejected email:', emailError);
