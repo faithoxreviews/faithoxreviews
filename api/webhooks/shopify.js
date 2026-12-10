@@ -231,8 +231,8 @@ export default async function handler(req, res) {
 
                                 // 8. Send plain, Primary-inbox transactional review email via Resend
                                 const { data: emailData, error: emailError } = await resend.emails.send({
-                                    from: `${safeFromName} <review@faithoxreviews.com>`,
-                                    reply_to: 'review@faithoxreviews.com',
+                                    from: `${safeFromName} <reviews@faithoxreviews.com>`,
+                                    reply_to: 'reviews@faithoxreviews.com',
                                     to: customerEmail,
                                     subject: safeSubject,
                                     text: `Hi ${customerName},\n\nThank you for ordering ${productName} from ${storeDisplayName}.\n\nWhen you get a moment, could you share your honest feedback? Your review helps other shoppers know what to expect:\n\n${reviewUrl}\n\nThanks,\n${storeDisplayName}`,
