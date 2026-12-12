@@ -256,16 +256,23 @@
     .logo-container { 
       display: flex; 
       align-items: center; 
-      gap: 12px; 
+      gap: 10px; 
       cursor: pointer; 
+    }
+
+    .brand-logo-svg {
+      height: 28px;
+      width: auto;
+      flex-shrink: 0;
+      display: block;
     }
     
     .brand-text { 
       font-size: 20px; 
       font-weight: 800; 
       letter-spacing: -0.5px; 
-      text-transform: uppercase; 
       color: #2a2a2a; 
+      white-space: nowrap;
     } 
 
     .nav-right-section {
@@ -1519,6 +1526,8 @@
       } 
       
       /* --- MOBILE LOGO CONTROL --- */
+      .logo-container { gap: 8px; }
+      .brand-logo-svg { height: 24px; }
       .brand-text { 
         font-size: 18px !important; 
         letter-spacing: -0.5px !important; 
@@ -1721,7 +1730,8 @@
   
   <nav class="top-bar">
     <div class="logo-container" onclick="goHome()">
-      <span class="brand-text">faithox</span>
+      <img src="assets/logo.svg" alt="" aria-hidden="true" class="brand-logo-svg">
+      <span class="brand-text">Faithox Reviews</span>
     </div>
     
     <div class="nav-right-section">
