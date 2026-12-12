@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Business Dashboard | Faithox</title>
-   <link rel="icon" href="https://fdjcvpsqossuiljuadkk.supabase.co/storage/v1/object/public/company-logo/faithoxreviews-logo.png" sizes="any" type="image/png"> 
+   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml"> 
     <link rel="preconnect" href="https://fdjcvpsqossuiljuadkk.supabase.co" crossorigin>
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -36,8 +36,9 @@
         }
         
         /* Modified Brand text to include the business badge layout */
-        .brand-text { font-size: 20px; font-weight: 800; letter-spacing: -0.5px; text-transform: uppercase; color: #2a2a2a; text-align: left; display: flex; align-items: center; margin-bottom: 6px; cursor: pointer; position: relative; top: -19px; left: 20px; } 
-        .brand-badge { background: #242424; color: #fdfdfd; font-size: 10px; padding: 3px 6px; border-radius: 6px; font-weight: 800; vertical-align: middle; margin-left: 8px; letter-spacing: 0.5px;}
+        .brand-text { font-size: 20px; font-weight: 800; letter-spacing: -0.5px; color: #2a2a2a; text-align: left; display: flex; align-items: center; margin-bottom: 6px; cursor: pointer; position: relative; top: -19px; left: 16px; white-space: nowrap; } 
+        .brand-logo-svg { height: 28px; width: auto; flex-shrink: 0; margin-right: 8px; display: block; }
+        .brand-badge { background: #242424; color: #fdfdfd; font-size: 10px; padding: 3px 6px; border-radius: 6px; font-weight: 800; vertical-align: middle; margin-left: 8px; letter-spacing: 0.5px; text-transform: uppercase; }
 
         /* Menu Buttons */
         .menu-wrapper { margin-top: 6px; }
@@ -281,7 +282,8 @@
         <div class="sidebar">
             <div class="sidebar-top">
                 <span class="brand-text" onclick="window.location.href='index.html'">
-                    FAITHOX <span class="brand-badge">BUSINESS</span>
+                    <img src="assets/logo-dark.svg" alt="" aria-hidden="true" class="brand-logo-svg">
+                    Faithox <span class="brand-badge">BUSINESS</span>
                 </span>
                 
                 <div class="menu-wrapper">

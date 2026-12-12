@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Faithox | More Info</title>
   
-  <link rel="icon" href="https://fdjcvpsqossuiljuadkk.supabase.co/storage/v1/object/public/company-logo/faithoxreviews-logo.png" sizes="any" type="image/png"> 
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml"> 
   
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -54,16 +54,23 @@
     .logo-container { 
       display: flex; 
       align-items: center; 
-      gap: 12px; 
+      gap: 10px; 
       cursor: pointer; 
+    }
+
+    .brand-logo-svg {
+      height: 36px;
+      width: auto;
+      flex-shrink: 0;
+      display: block;
     }
     
     .brand-text { 
       font-size: 20px; 
       font-weight: 800; 
       letter-spacing: -0.5px; 
-      text-transform: uppercase; 
       color: #2a2a2a; 
+      white-space: nowrap;
     } 
 
     .nav-right-section {
@@ -281,7 +288,7 @@
     .footer-wrapper { max-width: 1300px; margin: 0 auto; padding: 0 40px; }
     .footer-top { display: grid; grid-template-columns: repeat(6, 1fr); gap: 40px; padding-bottom: 60px; border-bottom: 1px solid rgba(0, 0, 0, 0.15); margin-bottom: 40px; }
     .footer-brand-col { grid-column: span 2; padding-right: 40px; }
-    .footer-logo { font-size: 24px; font-weight: 800; color: #2a2a2a; letter-spacing: -1px; margin-bottom: 20px; display: inline-block; text-transform: uppercase; }
+    .footer-logo { font-size: 24px; font-weight: 800; color: #2a2a2a; letter-spacing: -0.5px; margin-bottom: 20px; display: inline-flex; align-items: center; gap: 10px; }
     .footer-desc { font-size: 14px; color: #64748b; line-height: 1.6; margin-bottom: 30px; }
     .footer-col h4 { font-size: 14px; font-weight: 700; color: #0f172a; margin-bottom: 24px; letter-spacing: 0.5px; }
     .footer-links { display: flex; flex-direction: column; gap: 16px; }
@@ -297,6 +304,8 @@
       .top-bar { height: 55px !important; } 
       .nav-options { display: none; } 
       .mobile-menu-btn { display: flex !important; align-items: center; justify-content: center; width: 35px; height: 35px; background: #fdfdfd; border-radius: 50%; } 
+      .logo-container { gap: 8px; }
+      .brand-logo-svg { height: 28px; }
       .brand-text { font-size: 18px !important; }
       
       .perk-header h1 { font-size: 36px; }
@@ -316,7 +325,8 @@
   
   <nav class="top-bar">
     <div class="logo-container" onclick="goHome()">
-      <span class="brand-text">faithox</span>
+      <img src="assets/logo-dark.svg" alt="" aria-hidden="true" class="brand-logo-svg">
+      <span class="brand-text">Faithox Reviews</span>
     </div>
     
     <div class="nav-right-section">
@@ -409,7 +419,7 @@
     <div class="footer-wrapper">
       <div class="footer-top">
         <div class="footer-brand-col">
-          <span class="footer-logo">FAITHOX</span>
+          <span class="footer-logo"><img src="assets/logo-dark.svg" alt="" aria-hidden="true" style="height: 30px; width: auto; flex-shrink: 0;">Faithox Reviews</span>
           <p class="footer-desc">
             Faithox connects consumers and businesses to build trust and transparency. 
             Our platform empowers you to make informed decisions.
